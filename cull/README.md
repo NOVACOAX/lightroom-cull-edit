@@ -1,0 +1,168 @@
+# Lightroom culling
+
+Claude culls a Lightroom Classic folder to 0 / 1 / 2 stars, then learns from the photographer's corrections.
+
+## Ratings
+
+The scale depends on the job. Check with the photographer which one a job uses.
+
+- 2026-10-31: 2 = select, 1 = maybe, 0 = reject.
+- 2026-11-08-09, 2026-11-14-15, 2026-11-21-22 and 2026-11-22-23 (club nights): 1 = delivered, 2 = a small set sent separately to specific people (picked by who is in it, not by quality), 0 = reject. **For selection, a 2★ counts as a 1★.** Claude writes 1/0 and leaves the 2★ set to the photographer.
+
+The 2026-10-31 scale in detail:
+
+- **2**: select (about 29% of an event, e.g. ~250 of 866)
+- **1**: maybe
+- **0**: duplicate, blink, soft or blurred, test shot, unrecoverable exposure
+
+## Selection rules (from the photographer)
+
+- **Every speaker gets a photo.** Mark all of one speaker's frames as one `SPK` set, including wide and tight shots, so nobody is left out.
+- **Large groups get at least 2.** Mark groups of about 8 or more people as `BIG` by eye on the contact sheet. Detected face counts are unreliable for stage groups, so don't rely on them.
+- Small posed groups (`GRP`) get 1 select; the runner-up gets 1 star.
+- Key moments (`KEY`: blessing, cake cutting, gift giving, the guest of honour dancing) get more than one select when the sequence is long.
+- Composition:
+  - Keep the subject whole and centred. A frame where the subject is cut at the edge loses, even if it is sharper.
+  - Frame speakers tightly.
+  - For decor, food and venue shots, prefer wider frames that show context over tight crops.
+
+## Event types
+
+- **Family / ceremony events** (graduation, 2026-10-31): the selection rules above. About 29% selects. Wide dance-floor shots count.
+- **Club nights / brand activations** (2026-11-08-09): about 33% kept overall, in two phases.
+  - **Backdrop phase**: guests pose in front of the branded step-and-repeat. About 43% kept. Each person or group gets about 3 frames, and 1 is kept. They keep 2 only when the pose or framing clearly changes. Reject the empty-backdrop test shot.
+  - **One sitting = one `GRP` set**: 1 select for 2–5 frames, 2 for 6+ frames. On 2026-11-14-15, 125 of 137 short sittings kept 1, and 7 of 13 long ones kept 2.
+  - **A person's separate visits are separate sets.** Two trips to the backdrop, or the backdrop and then the venue poster, each get their own select. Merging them cost 5 selects on 2026-11-14-15.
+  - **Party phase**: about 25% kept, and the rate drops as the night goes on (52% early, 20–30% after midnight). Keep a frame when there is a clear subject facing the camera with energy, e.g. a dancer, a pair or a table group. Reject wide crowd shots with no foreground subject, backs and turned heads, and blur.
+  - **Repeated scenes get 1–2 frames**, however long the sequence runs: the DJ booth (2 of 11 in one stretch, 0 of 12 in another), the band (4 of 18) and one long group dance (1 of 13).
+  - **Headliner scenes get more.** The headliner at the booth, the crowd in front of them and their entrance: label 6+ frame runs `KEY` (2–3 selects), not `S`, which only ever gives 1. On 2026-11-14-15 they kept 2–4 of each.
+  - **Key moments still get more**: the cake brought to the DJ booth got 5 selects.
+  - **Hard rejects**: frames where the flash didn't fire (preview mean luma under 60: 67 rejected, 6 kept) and closed eyes (29 rejected, 5 kept). On originals, `DARK_LUM` = 30 in `resolve_v2.py`: on 2026-11-14-15 they kept 1 of 13 frames under it.
+  - **Dim is not dark.** Ambient night frames (original luma 30–40, e.g. a lit corridor) are kept like any other, because the edit lifts them. Don't hand-drop them.
+  - **Faces must show.** A hug with the face hidden and a crouched, awkward pose were dropped.
+  - **Client-specific rejects.** One club-night client wants couples kissing rejected (the photographer's rule, 2026-11-16). Label them `R n 0`. This doesn't apply to other clients.
+
+## Pipeline (`tools/`)
+
+Steps 1–3, 5 and 7 are the original scripts. Run them from a copy in the job folder; they read and write next to themselves. `resolve_v2.py` and the `eval_*` scripts take the job folder as an argument.
+
+1. `analyze.py` decodes the JPEGs and records whole-frame sharpness (Laplacian variance on tiles), exposure and dHash.
+2. `group.py` groups frames into bursts by capture time and dHash.
+3. `sheets.py` builds labelled contact sheets so every frame gets a look.
+4. Claude writes `dec_v2.txt` by hand from the sheets. The kinds are listed in the `resolve_v2.py` docstring: `R`, `C`, `S`, `S1`, `V`, `SPK`, `GRP`, `BIG`, `KEY`, `PEAK`.
+5. `faces.swift` runs macOS Vision: face boxes, capture quality, eye openness. `facesharp.py` measures sharpness inside each face.
+6. `resolve_v2.py <job>` rates every frame:
+   - It scores each frame as face quality + 0.6 × face sharpness − blink penalty.
+   - It picks the number of selects each kind calls for, plus any hand promotions in `promote.txt`.
+   - `resolve.py` is the v1 version, kept for comparison.
+0. `recover_previews.py <job> <folder_photos.json>`: if the originals were already deleted, rebuild 900 px stand-ins from Lightroom's preview cache (all 718 recovered for 2026-11-08-09). Previews show the photographer's edit and crop, so use them for faces and sharpness, not for tone.
+7. `strips.py` renders face crops for each set so the chosen winners can be checked by eye.
+
+Frames whose original mean luma is under 30 (`DARK_LUM`, flash didn't fire) lose 0.8 in the score, so they never win a set. Added 2026-11-15.
+
+Thresholds: eyes count as closed when the larger eye's height/width is below 0.15 and as squinting below 0.185. Faces under 250 px (at half resolution) are ignored.
+
+## After each cull
+
+Ask the photographer whether to review their changes. With a yes:
+
+1. Export the job's ratings with `export_photo_metadata` to `jobs/<job>/lightroom_export_reviewN.json`.
+2. Run `python3 -I compare.py jobs/<job> <export>`. It writes `jobs/<job>/review.md`, which covers the change matrix, winner swaps, and promotions and demotions.
+3. Render every changed set and single side by side, and look at them for composition patterns.
+4. Check the rules against the photographer's ratings:
+   - `tools/eval_scoring.py <job> <export>`: how often the top-scored frame is one they selected.
+   - `tools/eval_coverage.py <job> <export>`: whether each moment got the right number of selects.
+   - `tools/resolve_v2.py <job> <export>`: overall precision and recall.
+5. Update the rules and log the review below.
+
+## Jobs
+
+| Job | Event | Photos | Claude 2 / 1 / 0 | Photographer 2 / 1 / 0 | Reviewed |
+|---|---|---|---|---|---|
+| 2026-10-31 | Graduation party | 866 | 197 / 101 / 568 | 252 / 111 / 503 | 2026-11-02 |
+| 2026-11-14-15 | Club night (outdoor venue) | 709 | 214 / 495 (1 = deliver) | 223 1★ + 30 2★ / 456 | 2026-11-16 |
+| 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 645 | 219 / 426 (1 = deliver) | 209 1★ + 23 2★ + 5 3★ / 408 | 2026-11-22 |
+| 2026-11-22-23 | Club night (indoor venue, band then DJ) | 475 | 129 / 346 (1 = deliver) | 111 1★ + 14 2★ / 350 | 2026-11-23 |
+| 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
+
+## Learnings
+
+### 2026-10-31 review (2026-11-02)
+
+The photographer changed 128 of 866 ratings: 95 up and 33 down. My select precision was 83%, but I found only 65% of their selects.
+
+- **Winner scoring is fine.** Quality + 0.6 × face sharpness picked one of their frames in 134/157 sets (85%). Giving face sharpness more weight or adding a framing term did worse (71–75%), and an edge penalty made no difference, so the scoring stays as it was.
+- **Too few selects per speaker.** Six speakers had no select at all in v1. They give a speaker 1 select, 2 when the speaker has 5+ frames or both orientations, and 3 for a long speech of 15+ frames. With these rules, v2 gets 16/18 speakers exactly right and leaves none out.
+- **Key moments get more than one select.** Blessing/prayer got 3 + 3 + 2, cake cutting 2, and the graduate dancing 3. Rule: 1, then 2 at 6+ frames, then 3 at 10+ frames. That matched 9/11 moments.
+- **Small posed groups (arch portraits): 1 select is right.** They kept a second only when the pose changed. dHash can't detect a pose change (it did worse than "always 1"), so I mark visibly different poses as `V` or separate sets.
+- **Large groups:** they said at least 2. In this job they gave 3 to the final stage group and 2 to two others, but 1 to some (385–388, 802–804). I follow their stated rule.
+- **Candids they demoted (2→1):** busy scenes, faces turned away or hidden, the subject small in an empty room, a tight food crop (#48). They kept #49, the wider shot of the same table. **Candids they promoted:**
+  - wide shots of the dance floor and hall, even with soft faces
+  - the MC working the crowd
+  - every frame where the graduate is clearly the subject
+  - venue and decor (the venue wide, a table setting, favours)
+- **Minor moments (S1)** were rated too low. They selected 25 frames from these sets. An S1 winner scoring ≥ 1.15 is now a select.
+- **Result:** v2 on this job gives 236 selects, 73% precision, and finds 69% of their selects (v1 was 83% and 65%). The precision drop is mostly large groups getting 2 under their stated rule, and near-identical group frames where they picked the other frame.
+
+### 2026-11-08-09 learning (2026-11-15)
+
+The photographer culled and edited this job without Claude, then deleted the originals. The previews were recovered from Lightroom's cache. The job folder has the contact sheets with their ratings (`rsheets/`) and `eval_sittings.py`.
+
+- **Event type changes the cull.** See Event types above. The 2026-10-31 rule "wide dance-floor shots are selects" did not hold here: wide crowd shots without a foreground subject were rejected.
+- **The winner score could not be checked.** In time-gap moments, quality + 0.6 × face sharpness picked one of their frames in 52% of backdrop moments, against 48% for a random pick, and 49% vs 41% in the party. At 900 px most faces are under 60 px, so face metrics are weak, and select previews carry the edit. **Don't retune the score from this job.** To learn properly next time, run the cull pipeline before the originals are deleted.
+- **Backdrop picks** look like expression and pose calls: a laugh, the best stance, everyone looking at the camera. Sharpness barely differs between their pick and the others.
+- **The separate 2★ set (20)** is mostly one couple: their portraits, wide-angle selfies, a detail shot and the cake feeding. It is personal delivery, not a "best of".
+
+### 2026-11-14-15 review (2026-11-16)
+
+The first club night Claude culled, on the 1 = deliver / 0 = reject scale. The photographer changed 95 of 709 ratings: 60 up, 21 down, and 30 frames went to the separate 2★ set (2★ counts as 1★ here). Claude's precision was **90%** and it found **76%** of their 253 keeps, against 83% / 65% on the graduation. The diff tools are in the job folder: `review_diff.py`, `review_k.py`, `review_backtest.py`, `review_sets.txt`.
+
+- **They keep more: 36%, not 30%.** Most of the gap is a second frame in a long sitting, and second frames in the headliner scenes.
+- **Rule changes in `resolve_v2.py`:**
+  - `GRP` gives 2 selects at 6+ frames.
+  - A blink never leaves a set without a select. On the 1/0 scale it used to drop #437–439 to nothing; the best blink-free frame now takes its place.
+- **Labelling changes:** split separate visits into separate sets, and use `KEY` for headliner/DJ-crowd runs (`dec_v3.txt` is this job relabelled).
+- **Backtest on this job:**
+
+  | Version | Selects | Precision | Recall |
+  |---|---|---|---|
+  | as delivered | 214 | 90% | 76% |
+  | new resolver | 230 | 86% | 78% |
+  | new resolver + v3 labels | 239 | 84% | 79% |
+
+  The graduation job is unchanged (73% / 69%). **The volume now matches better, but overall accuracy is about level.** In a long sitting their second frame is often a different one from mine, so this needs another club night before the 6+ rule counts as proven.
+- **Hand fixes went wrong twice.** Dropping dim corridor frames (#614, #620) was wrong: they kept 3 of them. Their pick for one guest was both #7 and #101, not the #5 that the score chose.
+- **Dropped whole:**
+  - two couples kissing (#479/#497, #687–697)
+  - both sittings on a prop seat by the venue's banner (#593–595, #628–629)
+  - one backdrop crew (#477–478, #480–481)
+
+  The photographer confirmed couples kissing as a reject for this client only (2026-11-16).
+- **The 2★ set is the same idea as on 2026-11-08-09: a few specific people, with all their good frames.** It is mostly one couple, plus two other guests and an ultra-wide selfie couple. For them they also kept frames Claude rejected: 3 of #73–75, and both selfies at #221–222. That alone accounts for 15 of the 60 promotions. Claude can't predict it.
+
+### 2026-11-21-22 review (2026-11-22)
+
+The photographer changed 56 of 645 ratings. At the keep level (any star = keep) that is 29 promotions and 11 demotions. Claude's precision was **95%** and it found **88%** of their 237 keeps (37%), against 90% / 76% on 2026-11-14-15. The change sheets are `review_a.jpg` and `review_b.jpg` in the job folder.
+
+- **A 3★ level appeared:** 5 frames, all of one guest (#354, 356, 359, 360, 365). It looks like a second personal set alongside the 2★ one. Like 2★, it counts as a keep, and Claude can't predict it.
+- **The 2★ set is again a few specific people with all their good frames:** one guest (#5, 6, 344), two friends (#18–19 and #48–55), another guest's creative portraits (#103, 109, 111, 164, 167), the selfie couple (#235–239, 266–268), and one outfit detail (#493, which Claude rejected as an accidental frame). That accounts for 9 of the 29 promotions.
+- **The peak headliner run gets about half its frames.** They kept 6 of 11 at #555–565 and 3 of 7 at #566–572; `KEY` gave 3 and 2. A new kind, `PEAK`, gives half. Earlier booth runs stayed at about 2 of 8, so use `PEAK` only for the packed run at the height of the night.
+- **Wide crowd-only runs late at night get nothing** (#599, 640, 644 were dropped), and neither do wide band shots (#182). Their band keep was the close shot of the singer and the keyboard (#309). Label crowd-only and wide band runs `S1`, not `S`.
+- **Hand swaps for "pose variety" were wrong 2 times out of 4.** #369 lost to #365, and #112 vs #114 made no difference; only #555 over #556 (a blurred hand across the front) was right. **Only override a winner for a visible defect, not for variety.**
+- **Some long sittings get more than 2** when the pose clearly changes (one guest: 5 of 9, hood up and down; #376–381: 3 of 6). Most 6+ sittings still kept 2, so the rule stays. Split clearly different poses into their own sets.
+- **Backtest:** `dec_v3.txt` (the changes above, with the variety swaps removed) scores the same overall, 95% / 88%. It gains #561 and drops #599 and #644, but picks #560 and #112, which they didn't.
+
+### 2026-11-22-23 review (2026-11-23)
+
+The photographer changed 16 of 475 ratings: 6 promotions and 10 demotions. Claude's precision was **92%** and it found **95%** of their 125 keeps (26%), the best match so far. The change sheet is `review_a.jpg` in the job folder.
+
+- **The keep rate follows the content; 36% is not a target.** They kept 26% here, because most of the night was repeated DJ and dance runs. Claude delivered 27% without padding, and that was right. Don't add frames to reach a percentage.
+- **The labels held.** Every `KEY`, `S`, `S1` and `R` set got exactly the count they kept, including the hand overrides that gave 0 to the wide band and crowd-from-behind frames the score had promoted. The winner score picked one of their frames in 97 of 100 sets.
+- **What they dropped:**
+  - The first person at the backdrop (#5–14, 10 frames in two framings) got **1 frame in total** (#14), not 2 + 1. They were shot while the lights were being set. Treat the opening backdrop run as one set with 1 select.
+  - Faces covered or dim: the heart-hands pose over the face (#267), and two dim party pairs (#291, luma 60; #303, luma 47).
+  - The weak singles #454 and #455. #455 was Claude's hand promotion, so **hand promotions of singles were wrong again**. Leave singles to the score.
+  - A solo frame before a pair (#458); they kept only the pair (#463).
+- **What they added:** a second frame for the featured hosts (a host with the DJ, #86; the host's solo #97 instead of #89) and for one 4-frame couple (#34). #328 replaced #331, which has a blurred arm across the front: check winners for blurred limbs in the foreground.
+- **The 2★ set is two specific parties again:** one couple (backdrop #19–30, seated #316/#325, dancing #351/#354), and one other guest (#200, #209, #392, #395).
+- **Dropped later, at export:** #201, #344, #377 and #457 (all 1★). #201 is a dark frame of that guest, whose other frames went to the 2★ set.

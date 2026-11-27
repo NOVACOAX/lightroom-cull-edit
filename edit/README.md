@@ -1,0 +1,232 @@
+# Lightroom editing
+
+Claude edits a culled Lightroom Classic folder in the photographer's style, then learns from what they change before export. This is the companion to `../cull/`: cull first, then edit the 2-star selects.
+
+`style.json` holds the learned style. It has **one base preset per client or brand** (`presets`: Ceremony, Club), the per-photo rules `tools/propose.py` reads, and the B&W recipe. The README explains where each value came from. Update both after every review.
+
+## Pick the preset first
+
+The photographer picks the base preset by event or brand, then edits on top. Ask which preset a new job uses, or match the brand on the backdrop. Pass it with `propose.py --preset NAME`.
+
+| Preset | Job | How it was used |
+|---|---|---|
+| Ceremony | 2026-10-31 graduation | toned down for the job (Vibrance 25, Blacks −23, Shadows 0) |
+| Club | 2026-11-08-09 club night | exactly as saved: Exposure +0.1, Contrast +5, Highlights +5, Whites −14, Blacks −28, Texture +5, Vibrance +29, Saturation +5; curve Shadows +19 / Highlights −38 (shadow split 25); Purple sat −36, Magenta sat −19 |
+
+The club-night exports carry the brand's logo watermark, so that client has its own export preset.
+
+## The Ceremony style (learned from 2026-10-31: 247 edits vs. their originals)
+
+Camera: Nikon D850 shooting **JPEG**, not raw (camera profile "Embedded"). JPEGs have little latitude, so colour casts and underexposure can't always be fixed. That is why B&W exists as a rescue (see below). White balance moves are `IncrementalTemperature` / `IncrementalTint`, not Kelvin.
+
+### The gallery as a whole
+
+- **One look across the set.** The photographer edits scene by scene and syncs: neighbouring frames share identical tone settings. Every series (arch portraits, stage, speeches, dance floor) reads the same. Consistency beats squeezing the last bit out of a single frame.
+- **Bright, clean and colourful, but not washed out.** Mean brightness barely moves (139 → 140). The ends spread: the 2nd percentile goes 37 → 24 (deeper blacks) and the 95th percentile goes 205 → 218 (brighter highlights). The punch comes from the Blacks slider and the parametric curve, not the Contrast slider, which stays at 0 in 63% of frames.
+- **Saturated and vivid.** Mean saturation is up about 55% (0.22 → 0.34). It comes mostly from Vibrance, which protects skin. The event colour (purple) pops. Blue walls become clean sky blue, and green walls become saturated lime.
+- **Rich, warm skin.** Skin Lab a* goes 9.5 → 14.8 and b* goes 15 → 22.5. Skin brightness is lifted to about L* 45–50 (median 49.5).
+- **Neutral to slightly cool white balance.** Warm casts get cooled (a yellow corridor got −16). Small cool nudges (−1 to −5) keep walls and backdrops clean. A green-wall cast on skin gets Tint +5 to +10 (magenta).
+
+### Base: applied to every select
+
+This is the **Ceremony** user preset, toned down for this job (Vibrance 33 → 25, Blacks −28 → −23, Shadows +15 → 0). The preset's absolute Temperature/Tint do nothing on JPEGs.
+
+| Setting | Value |
+|---|---|
+| Exposure / Contrast | 0 / 0 |
+| Highlights / Shadows / Whites / Blacks | −8 / 0 / −16 / −23 |
+| Vibrance / Saturation | +25 / +5 |
+| Parametric curve | Shadows −4, Highlights +17 |
+| HSL | Green hue +18 and sat +19; Aqua hue −24 |
+| Texture, Clarity, Dehaze, sharpening, noise reduction, grain | 0 (camera JPEG) |
+
+### Per photo, on top of the base
+
+- **Exposure follows skin brightness.** It correlates −0.55 with skin brightness and only −0.2 with overall brightness. Original skin L* below 38 gets about +0.45; 38–43 gets +0.35; 43–53 gets +0.10 to +0.15; 53 and up gets 0. The darkest rescues go up to +1.0. The median is +0.18, and 82% of frames get some lift.
+- **Dark frames lifted a lot** often have Highlights and Whites reset to 0, so the lift doesn't go flat. The stage, cake and blessing frames show this.
+- **Bright venue and window shots** pull Highlights −45 to −60 and Whites −45, and lift Shadows +35 to +40. These are often paired with a linear gradient mask that pulls down the ceiling or window (006, 053), or lifts a dark foreground crowd (171, 244–247). All masks are mild linear gradients, with local exposure of ±0.1–0.5 EV.
+- **Contrast** is +5 to +10 on flat stage and blue-wall series and on food. Texture +12 to +15 goes on food and night portraits.
+- **Crop: 42% of frames, always 3:2, never rotated.** The median crop keeps 87% of the frame. Crops trim:
+  - dead wall space above and beside the subject
+  - people cut at the frame edge
+  - light stands
+  - the **red fire-hose reel** next to the balloon backdrop
+- **Heavy crops (56–70%) rescue a moment** from a busy or backlit frame (048, 054, 069, 190).
+- **Upright Auto**: 10/13 wide-lens (≤24 mm) frames, and about 40% of others where verticals show (walls, backdrop, stage).
+- **Distraction removal**: the Remove tool took the fire-hose reel out of backdrop portraits it couldn't be cropped from (030–049).
+
+### Black & white: a rescue, not a style
+
+B&W is used on 3 of 247 frames (1.2%). The photographer's rule: **only when the colour or light can't be recovered, and the image is needed or everything else (composition, focus, emotion) is good.** In this job:
+
+- **015**: a joyful hug, but the colours clash (green hat, denim, red) and the foreground is soft.
+- **067**: the graduate dancing, with a blurred foreground figure and mixed green/blue walls. B&W, a −23 vignette and gradient masks.
+- **198**: the cake feeding, underexposed (+0.98) with blue-wall light on the skin.
+
+The recipe (`style.json` → `bw`):
+- lift Exposure as needed
+- Highlights −16 to −47
+- Whites up (+5 to +38)
+- a gentle S-curve
+- Texture/Clarity +4 to +20
+- a vignette when the edges are busy
+
+Never convert a frame whose colour can be fixed.
+
+## Pipeline (`tools/`)
+
+Run from this folder. Each job lives in `jobs/<folder>/`.
+
+1. **Select.** After the cull, list the 2-star photos (`export_photo_metadata` gives filename, id and rating). Write `jobs/<job>/photos.json` as `[{"key": filename, "orig": full path, "id": catalog id}]`.
+2. **Measure.** `measure.py <pairs.json> <job>/measure.json` measures tone, saturation, Lab casts and skin brightness for each original. Pairs are `{key, orig, edit: null}`. It applies EXIF rotation.
+3. **Propose.** `propose.py style.json <job>/measure.json <job>/proposals.json --photos <job>/photos.json` builds base + rules for each photo. It groups frames into scenes by capture time and snaps exposure to the scene median, so a series stays consistent. It flags `bw_candidate`, `crop_check`, `upright_check` and `mask_check`.
+4. **Look, scene by scene.** `sheets.py gallery <pairs.json> <dir> orig` builds contact sheets. For each scene, render one or two frames in Lightroom with the proposal applied (`get_photo_preview`) and decide:
+   - scene-wide Highlights/Whites/Temperature/Tint/Contrast
+   - crops (3:2: trim dead space, edge-cut people and the distractions above)
+   - Upright
+   - B&W, by the rule above
+
+   Write the decisions to `jobs/<job>/overrides.txt` (format in the `finalize.py` docstring).
+5. **Finalize.** `finalize.py <job>` writes `claude_settings.json`, the snapshot the review diffs against. Keep it.
+6. **Apply.** Call `set_develop_settings` once per photo; Lightroom only runs one Develop call at a time. Then check:
+   - the before/after sheets: `sheets.py pairs` on Lightroom-rendered previews
+   - a gallery sheet, for consistency across scenes
+7. Masks and the Remove tool are flagged for the photographer. Claude does not paint them yet.
+
+## After each edit: the learning loop
+
+Ask the photographer whether to review their changes. On a yes:
+
+1. Once they export, run `extract_xmp.py <their export folder> jobs/<job>/edits.json`. Exports carry the full develop settings and the original filename in their XMP. If they haven't exported, read the settings with `get_photo_metadata` and `sections: ["developSettings"]`.
+2. Run `review.py jobs/<job> jobs/<job>/edits.json`. It writes `review.md` with:
+   - each slider's bias (theirs − mine) and error
+   - where we agreed on B&W, crops and Upright
+   - the biggest exposure misses
+   - frames they dropped
+3. Look at the biggest misses side by side (`sheets.py pairs`).
+4. Update `style.json`, bumping `version`. Re-run `backtest.py` on every past job so a change doesn't help one job and hurt another. Log the result below.
+
+`backtest.py <proposals.json> <edits.json>` scores proposals against a job the photographer edited without Claude. That gives a baseline.
+
+## Jobs
+
+| Job | Event | Selects | Exported | B&W | Cropped | Reviewed |
+|---|---|---|---|---|---|---|
+| 2026-10-31 | Graduation party | 252 | 247 | 3 | 104 | learning source (they edited it themselves) |
+| 2026-11-08-09 | Club night | 238 | 238 (218 + 20 in `Edited-1`) | 1 | 110 | learning source; originals deleted, settings only |
+| 2026-11-14-15 | Club night (outdoor venue) | 253 (223 1★ + 30 2★) | — | 0 | 112 | edited by Claude 2026-11-16; reviewed 2026-11-16 |
+| 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 237 (209 1★ + 23 2★ + 5 3★) | 235 (206 `Edited`, 24 `Edited-1`, 5 `Edited-2`) | 0 | 107 (+4 theirs) | edited by Claude 2026-11-22; reviewed 2026-11-22 |
+| 2026-11-22-23 | Club night (indoor venue, band then DJ) | 125 (111 1★ + 14 2★) | 121 (107 `Edited`, 14 `Edited-1`) | 0 | 68 (+1 theirs) | edited by Claude 2026-11-23; reviewed 2026-11-23 |
+
+## Learnings
+
+### 2026-10-31: style extraction (2026-11-09)
+
+- The base preset explains most of the look. 243–247 of 247 frames carry it unchanged.
+- **Back-test of `propose.py` v1**, as mean absolute error (base preset only → proposal):
+  - Exposure 0.158 → 0.133 EV
+  - Highlights 6.6 → 6.5
+  - Whites 7.3 → 6.9
+  - Temperature 1.57 → 1.53
+
+  Tint, Contrast, Shadows and Blacks have no rule that beats the base, so they stay at base and are set by eye per scene.
+- **Highlights, Whites and Tint follow the scene, not the frame.** Single-frame metrics predicted them weakly (|r| ≤ 0.4). A green-cast tint rule did worse than leaving Tint at 0, so it was dropped. This is why step 4 is scene by scene.
+- The B&W flag (very dark skin or exposure ≥ +0.8) caught 1 of 3. B&W is a judgement call: flag candidates, decide by eye.
+- They dropped 5 of 252 selects at export, though all 5 had the base preset synced: `_DSC6045` (mostly flat green wall), `_DSC6252`, `_DSC6298`, `_DSC6391`, `_DSC6661`. These are worth passing to the cull's learnings.
+- The other shoot folders (`2026-08-08-09` … `2026-10-31-01`) each have an `Edited-1` export. Running `extract_xmp.py` over them would show whether the base changes between venues and events (other presets exist too).
+
+### 2026-11-08-09: Club style (2026-11-15)
+
+The photographer edited it themselves and deleted the originals. `extract_xmp.py` over both export folders gave every slider (`jobs/2026-11-08-09/edits_main.json`, `edits_sep.json`). Without the originals, the exposure rules can't be back-tested for this preset.
+
+- **The preset changes by client.** Club is the base of 224 of 238 frames. 13 got the alternate look and 1 went B&W. Ceremony's toned-down base would be wrong here.
+- **Backdrop portraits are flash-lit, so the preset needs no per-frame changes.** Exposure stays at the preset's +0.1. 77 of 141 are cropped (median keeps 86%, always the original ratio) to trim dead backdrop and floor. 27 got Upright for the backdrop verticals.
+- **Party frames are ambient light and get lifted.** Exposure median +0.3 (p90 +0.58, max +0.92). Shadows +19 to +37 on dark foreground people. Dehaze +9 to +17 on smoky frames. Highlights −16 to −44 only where a light or face is hot. Under the late cool LED (DJ booth, cake) Temperature goes **up** +2 to +8. That is warming, the opposite of the cooling on 2026-10-31.
+- **The alternate matte look** (`style.json` → `alt_look`) went on 13 frames, 8 of them in the separate 2★ set: ultra-wide selfies, close candid portraits and the cake feeding. It sets Vibrance and Saturation to 0, Whites and Blacks to 0, Texture +25, Clarity −11, and adds a darkening point curve (57→44, 115→104). Treat it as a mood choice for intimate, close frames, and ask before using it.
+- **B&W is still a rescue:** 1 of 238 (_DSC8000, a laughing close-up that needed +1.2 EV).
+- **Crop and Upright are this preset's main per-frame work**, as on 2026-10-31: 110 of 238 cropped, 32 Upright, no masks, no Remove tool.
+
+### 2026-11-14-15: first Club edit by Claude (2026-11-16)
+
+- **Same preset, different venue light.** These originals are about 5 L* darker than 2026-11-08-09 (skin L* 38.6 vs ~44 finished), so "preset as-is" would have left them dull. Exposure now **targets last week's finished skin brightness** (flash 44.8, ambient 43.6) instead of copying last week's slider values. See `style.json` → `rules_club.auto` and `propose.py --preset Club`.
+- **Calibrated on a Lightroom render:** +0.35 EV moved skin L* 39.7 → 44.3, about 13 L* per EV. The result was median +0.49 EV, with 10% at +0.85 to +0.95. Spot renders at 0, +0.5 and +0.95 all looked right.
+- **Shadows +20** on 60 dark ambient frames; Highlights −20/−35 on 4 hot or blown ones.
+- **Matte alt look on 9 close selfies and close-ups:** #26, #129–130, #221–222, #245, #247–248, #485.
+- **No B&W.**
+- **Applied in two passes, about 90 Lightroom calls instead of 253.** First the shared preset was copied from one finished frame with `copy_develop_settings` (whitelisted keys). Then each Exposure/Shadows/Highlights group was set once and copied. `verify.py` read every frame back: 253/253 match `claude_settings.json`.
+- **Crops, Upright and white balance were added in a second pass the same day:**
+  - **Crops: 112 of 253 (44%).** `tools/humans.swift` (macOS Vision people + face boxes) feeds `tools/geometry.py`, which proposes a crop keeping 0.93 of each side, so the ratio holds and the area kept is 86%, last week's median. It anchors on the main subjects (heads keep headroom; feet stay in when they fit). Crops are only applied where they help: backdrop sittings whose subjects span less than 0.75 of the width, party frames under 0.6, or someone cut at the edge. Each proposal is drawn on `jobs/<job>/geom_sheets/` and was checked by eye. Vetoed: the face-paint mirror shot (#94), the two selfies (#221–222), the dense crowd at the booth (#336), the smoke shot (#516) and the dark group by the gas cylinders (#611).
+  - **Crops must be written in sensor coordinates.** Lightroom's Crop values are relative to the unrotated sensor image. A portrait frame with EXIF orientation 8 maps display (l, t, r, b) to Top=l, Bottom=r, Left=1−b, Right=1−t; orientation 6 maps to Left=t, Right=b, Top=1−r, Bottom=1−l. This was verified on one frame of each before the batch.
+  - **Upright Auto: 25 (10%).** It goes on frames whose verticals (measured with numpy gradients) lean at least 1.4° on the backdrop or 3° in the party, and never on alt-look selfies. Two frames had it removed after rendering: #454, where the warp left white corners, and #165, a pose tilted on purpose. Check Upright renders for white wedges, and re-request at 1024 px before trusting a small cached thumbnail.
+  - **White balance: +6 on the 6 blue-lit DJ/dance frames (#325, #698–705).** The connector won't write `IncrementalTemperature`, and an absolute `Temperature` write is accepted but does nothing on a JPEG (checked by render). It works by `copy_develop_settings` from one of last week's frames that carries IncrementalTemperature +6, with no whitelist. That copy also overwrites Exposure and Highlights, so those are re-set right after. `verify.py` checks `whiteBalance` = Custom on exactly those 6.
+  - The readback after all writes: 253/253 frames match `claude_settings.json` (tone, crop, Upright, WB).
+
+### 2026-11-14-15 review (2026-11-16)
+
+The photographer changed 105 of my 253 edits. They exported 76 of them (49 of 223 1★ and 27 of 30 2★), so the review reads all 253 from the catalog. `get_photo_metadata` doesn't return the relative white balance, so for the 20 frames not yet exported it was read with a `copy_develop_settings` dry run, which reports the target's current values. Tools: `jobs/2026-11-14-15/review_catalog.py` (per-frame diff), `review_exposure.py` (rule back-test), `their_wb.json`.
+
+- **Exposure: the skin target holds.** 190 of 253 were kept as I set them.
+  - Where they changed it, the median was −0.1 EV at every level.
+  - Big misses in both directions came from frames with few skin pixels (`skin_frac` < 0.1), where the skin reading is unreliable: #62, #159, #253, #403, #406 were lifted too much, #603, #608 too little.
+  - Very dark frames (mean luma < 60) got more lift, e.g. #540–542 went 0.42 → 0.93.
+  - The bright LED stage frames #698 and #702 went to −0.7 EV and much warmer.
+  - **v4:** very dark frames get +0.5 EV, capped at 0.95. Back-test error: 0.065 EV on all frames (v3: 0.063) and 0.235 on the frames they changed (v3: 0.249). Lowering the target by 1.3 L* would fit the changed frames better (0.19) but moves the 190 accepted ones, so the target stays; check the −0.1 trend on the next club-night job.
+- **White balance: they changed 30 frames,** and the amount follows the cast (r = −0.79 with mid-tone b*).
+  - Blue-cast frames got +3 to +6; orange-lit frames got −6 to −22, median −13.
+  - Two tint rescues: #393 (+19 / −20) and #446 (−12 / +29).
+  - My +6 on the DJ frames was kept on 4 of 6. #698 went to +26 and #702 to +13.
+  - **Auto-applying the formula back-tested worse than doing nothing,** because they corrected only about half of the strong casts. `propose.py` now flags `wb_check ±N` (b* < −8 or > 20), and Claude picks frames by eye per scene.
+  - How to copy a given temperature from a donor frame is in `style.json` → `rules_club.wb.how`.
+- **Alt look was wrong.** It replaces the Club curve and HSL; it isn't layered on them.
+  - All 13 alt frames on 2026-11-08-09 had the parametric curve at 0, purple/magenta saturation at 0 and, on 11 of them, vignette −20. They fixed #129–130 that way and gave #98, the face-paint mirror close-up, the full look.
+  - `style.json` `alt_look` is corrected. 7 frames in this job still carry my old version: #26, #221, #222, #245, #247, #248, #485, all 2★ and already exported. The photographer chose to leave them as delivered (2026-11-16), so don't flag them in a later review.
+- **Crops: 92 of my 112 were kept unchanged.**
+  - Backdrop crops were too tight: they loosened 16 of 57 to about 0.95 per side. Backdrop crops now keep 0.96 per side.
+  - Party crops were right (51 of 55 kept). They added 12 more party crops for clutter and edges, which the subject-span rule doesn't see; that stays a by-eye call.
+  - Upright: they kept 24 of my 25, removed #282, and added #31 and #685.
+- **Small extras:** Red hue +10 to +13 on 3 frames, −3 to −10 on 2 (skin under coloured light). Highlights −15 to −55 on 4 bright frames.
+
+### 2026-11-21-22: Club edit by Claude (2026-11-22)
+
+- **All 237 starred frames** (1★, 2★ and 3★) got the Club preset, with exposure from the skin target. The median is +0.23 EV (last job +0.49). This venue's flash frames were brighter, so many backdrop frames stayed near 0. Shadows +20 went on dark ambient frames, and Highlights −20/−35 on 7 frames with hot tent lights.
+- **Crops: 107 (45%)** from `geometry.py` (backdrop 0.96 per side, party 0.93). Vetoed: the outfit detail #493, the close-up #542, and the packed booth runs #555–572 and #583–590. **Upright: 29.** Vetoed on #48 (keystone −15.8) and #467, where the risk of white wedges was high.
+- **Alt matte look (the corrected version, which replaces the curve and HSL, with vignette −20) on 10 frames:** the ultra-wide selfies #235–239 and #266–268, and one guest's tight ultra-wide portraits #103 and #111.
+- **No B&W.** The candidates #119, #538 and #593 are dark, but their colour is recoverable.
+- **White balance could not be applied.** #408 and #467 have a blue LED cast (suggested +6 to +8). The connector rejects `IncrementalTemperature`, and **the donor frames listed in `style.json` → `rules_club.wb.how` are gone**, because the 2026-11-08-09 and 2026-11-14-15 folders were removed from the catalog. Both frames are flagged for the photographer. To restore auto-WB, keep one donor frame per temperature in the catalog, or set it by hand.
+- **Masks flagged:** blown tent lights on #568, #571 and #635.
+- **Applied in about 140 Lightroom calls:** one copy of the shared preset to 226 frames, then a set call per frame or group for exposure, crop and Upright, then the 10 alt frames one by one. `verify.py` on the readback: 237/237 match `claude_settings.json`, and the vignette is on the alt frames only.
+
+### 2026-11-21-22 review (2026-11-22)
+
+They exported 235 of 237 frames into `Edited` (1★), `Edited-1` (2★) and `Edited-2` (3★). Export names collide across the three folders, so `edits.json` keys them by `original`. **They changed only 10 of the 235 frames**, against 105 of 253 on 2026-11-14-15. `review.py` miscounts crops: it reports crops on uncropped frames. `jobs/2026-11-21-22/review_diff.py` is the reliable per-frame diff.
+
+- **Exposure: kept on 229 of 235.**
+  - The very-dark +0.5 add was kept on 13 of 16 frames. Three late-night frames were pulled back: #573 0.93 → 0.30, #578 → 0.60, #593 → 0.62. The rule stays; watch it next job.
+  - **Scene snapping lifted two over-bright frames** (skin 9 and 18 L* over target) from 0 to +0.2. They took both to about −0.15 (#400, #615).
+  - **v5:** a frame whose skin is at least `bright_no_snap_L` (8) L* over target is never snapped up. Backtest MAE on this job went 0.0094 → 0.0078 EV, and 2026-11-14-15 is unchanged (0.0951, no frame differs).
+- **Crops:** all 107 were kept. They added 4: #360 (and removed its Upright), #400, #573, and #493, the outfit detail I had vetoed, which was wrong. They tightened #119 and #532 (top +0.05, right −0.05). That is a small hint that party crops could go a little tighter; not changed yet.
+- **White balance: they did not touch my two blue-cast flags (#408, #467).** Instead they cooled the orange-lit #532 (−15 / −6) and #531 (−2). This confirms WB is a by-eye call, not a rule.
+- **The alt look was kept on all 10 frames**, so the corrected recipe holds. No B&W, as I had it.
+- **Dropped at export:** #607 (a two-shot by the building) and #635 (blown tent lights, flagged for a mask). Both were 1★; worth noting for the cull.
+
+### 2026-11-22-23: Club edit by Claude (2026-11-23)
+
+- **All 125 starred frames** (1★ and 2★) got the Club preset, with exposure from the skin target. The median is +0.19 EV. This indoor venue's backdrop flash was dimmer (skin L* 35–39), so most backdrop frames got +0.5 to +0.75. Most party frames were flash-lit and stayed at 0. Shadows +20 went on 22 dark ambient frames, and Highlights −20 on 7 frames with hot lights near the booth. Test renders of #11 (+0.69) and #201 (+0.95) looked right before the batch.
+- **Crops: 68 (54%)**, using the README rule (backdrop span < 0.75, party < 0.6, or someone cut at the edge) on `geometry.py` proposals. `build_final.py` now applies that rule itself instead of a hand-made `final_crop`. Vetoed: #136 (the crop cut a dancer at the right edge) and #395 (a close two-shot).
+- **Upright: 11, all backdrop.** On this backdrop it zooms slightly and cuts a little more leg (#34 goes from mid-shin to the knee). The originals are already framed tight, so check that trade-off in the review.
+- **Alt matte look on #395 only**, a close two-shot (2★).
+- **No B&W, and no white balance**, because there are no donor frames to copy it from.
+- **Applied in about 85 Lightroom calls:** one preset copy from a finished 2026-11-21-22 frame to 124 frames, 12 groups set once and copied, 59 single writes and the alt frame. `verify.py` on the readback: 125/125 match `claude_settings.json`, and the vignette is on #395 only. One write timed out but had landed.
+
+### 2026-11-22-23 review (2026-11-23)
+
+They exported 121 of 125 (107 1★ to `Edited`, 14 2★ to `Edited-1`) and **changed only 12**, against 10 of 235 last job. `review_diff.py` (copied from the last job) gives the per-frame diff.
+
+- **Crops and Upright held.** All 68 crops and all 11 Upright frames were kept, including the backdrop ones that zoom to the knee. They added Upright to #11 and #473, and tightened #11, the first backdrop frame (top +0.03, right −0.06, bottom −0.03). The alt look on #395 was kept.
+- **Exposure: kept on 113 of 121.**
+  - **Bright and hot frames go below 0.** #428 went to −0.21 and #453 to −0.16. They are the only frames at least 8 L* over target whose p98 is ≥ 247; the 14 bright frames they kept at 0 all have p98 ≤ 244. **v6** sets those frames to −0.2 (`bright_hot_over_L` 8, `bright_hot_p98` 246, `bright_hot_exposure` −0.2). Backtest exposure MAE: this job 0.0144 → 0.0118 EV. 2026-11-21-22 (0.0474) and 2026-11-14-15 are unchanged, with no frame affected.
+  - **The late ambient frames were lifted a bit more:** #426 +0.33, #463 +0.28, #473 +0.20, #468 +0.10, and #470 +0.10 even though it is flash-lit. Last job they pulled late frames *down*, so there is no rule yet. Watch the last scene of the night next time.
+- **Shadows +26/+35 on #433–434**, dancers in dark tops under flash: a by-eye call.
+- **Tint +18 on the 2★ seated couple by the glass doors (#316, #325).** No measurement predicts it (#162 has a much stronger green cast and was left alone), so it stays a by-eye call. The connector can't write tint anyway.
+- **Dropped at export:** #201 (the very dark +0.95 lift of a guest whose other frames went to the 2★ set), #344, #377 and #457. All four were 1★; worth noting for the cull.
+

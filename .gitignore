@@ -1,0 +1,18 @@
+# Per-shoot job data: client photos, thumbnails, face data, catalog exports
+cull/jobs/
+edit/jobs/
+
+# Local planning docs
+docs/superpowers/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs and scratch
+*.log
+
+# macOS
+.DS_Store
