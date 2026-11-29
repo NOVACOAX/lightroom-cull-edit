@@ -49,7 +49,7 @@ Steps 1–3, 5 and 7 are the original scripts. Run them from a copy in the job f
 1. `analyze.py` decodes the JPEGs and records whole-frame sharpness (Laplacian variance on tiles), exposure and dHash.
 2. `group.py` groups frames into bursts by capture time and dHash.
 3. `sheets.py` builds labelled contact sheets so every frame gets a look.
-4. Claude writes `dec_v2.txt` by hand from the sheets. The kinds are listed in the `resolve_v2.py` docstring: `R`, `C`, `S`, `S1`, `V`, `SPK`, `GRP`, `BIG`, `KEY`, `PEAK`.
+4. Claude writes `dec_v2.txt` by hand from the sheets. The kinds are listed in the `resolve_v2.py` docstring: `R`, `C`, `S`, `S1`, `V`, `SPK`, `GRP`, `BIG`, `KEY`, `PEAK`, `REP`.
 5. `faces.swift` runs macOS Vision: face boxes, capture quality, eye openness. `facesharp.py` measures sharpness inside each face.
 6. `resolve_v2.py <job>` rates every frame:
    - It scores each frame as face quality + 0.6 × face sharpness − blink penalty.
@@ -83,6 +83,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-11-14-15 | Club night (outdoor venue) | 709 | 214 / 495 (1 = deliver) | 223 1★ + 30 2★ / 456 | 2026-11-16 |
 | 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 645 | 219 / 426 (1 = deliver) | 209 1★ + 23 2★ + 5 3★ / 408 | 2026-11-22 |
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 475 | 129 / 346 (1 = deliver) | 111 1★ + 14 2★ / 350 | 2026-11-23 |
+| 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 724 | 184 / 540 (1 = deliver) | 153 1★ + 17 2★ / 554 | 2026-11-30 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -166,3 +167,15 @@ The photographer changed 16 of 475 ratings: 6 promotions and 10 demotions. Claud
 - **What they added:** a second frame for the featured hosts (a host with the DJ, #86; the host's solo #97 instead of #89) and for one 4-frame couple (#34). #328 replaced #331, which has a blurred arm across the front: check winners for blurred limbs in the foreground.
 - **The 2★ set is two specific parties again:** one couple (backdrop #19–30, seated #316/#325, dancing #351/#354), and one other guest (#200, #209, #392, #395).
 - **Dropped later, at export:** #201, #344, #377 and #457 (all 1★). #201 is a dark frame of that guest, whose other frames went to the 2★ set.
+
+### 2026-11-28-29 review (2026-11-30)
+
+The photographer changed 76 of 724 ratings: 31 promotions and 45 demotions. They kept 170 (23%): 153 1★ and 17 2★. Claude's precision was **76%** and it found **82%** of their keeps, down from 92% / 95% on 2026-11-22-23. Almost all of the drop is one pattern.
+
+- **Once the headliner's booth is covered, later visits get nothing.** The early booth runs (#271–433) were kept generously: they gave 4 frames each to KEY 276–286 and KEY 287–295, where KEY gave 3 and 2. After that the headliner went back to the same booth with the same dancers and the MC. They kept **2 of my 24** frames in #491–600, and **0** of the 36 frames from #691–718, including the packed end-of-night run I labelled `PEAK`. A new kind, `REP a-b`, gives 0 to a scene that is already covered. Use `PEAK` only when the packed run is the first good coverage of the headliner over the crowd; if the booth already has its frames, it is `REP`.
+- **Backtest:** `dec_v3.txt` (REP on #494–529, #541–559, #566–599 and #691–718, plus removing two wrong overrides) gives 158 selects, **88% precision** and the same 82% recall. `resolve_v2.py` now takes `--dec FILE` for backtests and scores club jobs with any star as a keep. 2026-11-21-22 and 2026-11-22-23 resolve unchanged.
+- **Band: one frame per band set, even wide.** They kept #28 and #29, #132 (the young drummer) and #161 (wide accordion). On the two jobs before this one, wide band shots got 0, so this is inconsistent. Keep labelling band runs `S1`, but **don't override an S1 winner to 0 by hand**: 2 of my 7 such overrides were wrong (the sets at #130–132 and #370–372).
+- **The hug swap was wrong.** I swapped the face-hidden hugs #621/622 for #617/620. They dropped all four and put #618 and #624 in the 2★ set. The head-in-front swaps (#413, #491) were kept.
+- **The 2★ set is again a few specific people:** the opening subject (#3, 5, 11), one guest's close portraits (#112, 114), #126, #418, a late couple (#603, 607, 612, 618, 624), one guest (#666, 670) and one late group (#683, 686, 689). Claude can't predict it.
+- **Dim couples late in the night were dropped** (#536, #539, #544, #627, #630, #633, #653, #655), while brighter late groups gained a second frame (#682–687). Not a rule yet; watch the last hour next time.
+- **Dropped later, during the edit:** #147 (the headliner arriving, dim), #329 and #659 (all 1★). That leaves 167 kept.

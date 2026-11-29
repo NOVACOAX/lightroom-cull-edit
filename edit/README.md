@@ -117,6 +117,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-14-15 | Club night (outdoor venue) | 253 (223 1★ + 30 2★) | — | 0 | 112 | edited by Claude 2026-11-16; reviewed 2026-11-16 |
 | 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 237 (209 1★ + 23 2★ + 5 3★) | 235 (206 `Edited`, 24 `Edited-1`, 5 `Edited-2`) | 0 | 107 (+4 theirs) | edited by Claude 2026-11-22; reviewed 2026-11-22 |
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 125 (111 1★ + 14 2★) | 121 (107 `Edited`, 14 `Edited-1`) | 0 | 68 (+1 theirs) | edited by Claude 2026-11-23; reviewed 2026-11-23 |
+| 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
 
 ## Learnings
 
@@ -229,4 +230,43 @@ They exported 121 of 125 (107 1★ to `Edited`, 14 2★ to `Edited-1`) and **cha
 - **Shadows +26/+35 on #433–434**, dancers in dark tops under flash: a by-eye call.
 - **Tint +18 on the 2★ seated couple by the glass doors (#316, #325).** No measurement predicts it (#162 has a much stronger green cast and was left alone), so it stays a by-eye call. The connector can't write tint anyway.
 - **Dropped at export:** #201 (the very dark +0.95 lift of a guest whose other frames went to the 2★ set), #344, #377 and #457. All four were 1★; worth noting for the cull.
+
+### 2026-11-28-29: Club edit by Claude (2026-11-30)
+
+- **All 170 kept frames** (153 1★ and 17 2★, after the cull review) got the Club preset, with exposure from the skin target. The median is +0.1 EV. Backdrop frames under this venue's flash mostly sit at 0 to +0.36. The late dark couples (#603–618) and #112 got the full +0.95, which a test render of #618 confirmed looks right. Shadows +20 went on 27 dark frames, Highlights −20/−35 on 12 frames with hot lights, and −0.2 EV on 3 bright, hot booth frames (v6 rule).
+- **Backdrop sittings recur through the night** (#1–23, #47–124, #153, #187–253, #436–438, #475–485), so `geometry.py` now also takes a range list instead of only a last-frame number. `build_final.py` reads the same list from `backdrop.txt`.
+- **Crops: 88 (52%).** The README rule picked them from `geometry.py`, plus one by eye. Vetoed: the tight close-up #626. **Upright: 18.** Vetoed on #603 (tilted close two-shot), and removed from #645 and #679 after the render showed white wedges.
+- **B&W: #533, the photographer's choice.** They had already converted it before the edit (grayscale on, every other slider at default), and asked for it to stay B&W. It got the `bw` recipe on top of +0.95 EV and Shadows +20. The recipe replaces the Club curve and colour work, as the alt look does, and adds a −15 vignette. A hand crop (L 0.08, T 0.17, R 0.88, B 0.97) takes out the club flag on the right. This is a dark, single-subject frame against busy foliage, which fits the rescue rule.
+- **Alt matte look on 4 frames:** the 2★ close portraits #112 and #114, the tight close-up #626 and the ultra-wide selfie #681.
+- **No white balance.** #612 and #624 are flagged with an orange cast (−8/−9), but there is still no way to write it.
+- **Applied in about 130 Lightroom calls:** one preset copy from a finished 2026-11-21-22 frame to 165 frames, 99 groups (23 of them copied to their members), the 4 alt frames, and #533. `verify.py` on the readback: 170/170 match `claude_settings.json`. The only difference is Vibrance and Saturation on the B&W frame, which Lightroom doesn't report for grayscale. The #533 crop read back differently once. I took that for Lightroom and re-set it, but the review showed it was the photographer's own crop. They have since put it back.
+
+### 2026-11-28-29 review (2026-11-30)
+
+They haven't exported yet, so the review reads all 170 frames from the catalog (`get_photo_metadata`). `jobs/2026-11-28-29/review_catalog.py` gives the per-frame diff, written to `review_catalog.json`. White balance and the gray mixer were read with a `copy_develop_settings` dry run, and masks with `list_masks` / `get_mask`. **They changed 47 of 170**, against 12 of 121 last job, but most changes are small.
+
+- **Exposure: kept on 145 of 170.** Where they changed it the median was −0.12 EV.
+  - Flash frames over the skin target went below 0: #37, #283, #666, #670 to −0.2, the face-paint pair #175/#176 to −0.4, and #5, #410, #426 slightly.
+  - Scene 27 (#376–380, flash-lit guests against the black night sky) went from +0.65–0.69 to +0.1–0.2. The very-dark +0.5 add fired on #376 because the black sky makes the frame read as dark.
+  - **No rule change.** Two fixes help this job but hurt 2026-11-21-22 or 2026-11-22-23, so neither was adopted: lowering `bright_hot_p98` to 240 or 230, and applying the very-dark add only when the skin itself is dark. Exposure MAE for 2026-11-21-22 / 2026-11-22-23 / this job was 0.0486 / 0.0299 / 0.0317 as is, 0.0486 / 0.0316 / 0.0307 with p98 240, and 0.0593 / 0.0341 / 0.0286 with the skin-gated add.
+  - The +0.95 lifts on the dark late couples (#603–618), #112 and #126 were kept.
+- **B&W: they edited #533 further and added a second B&W, #126.**
+  - **#533:** they kept the bw recipe and the +0.95 lift, then added:
+    - a gray mixer: Orange +16 (lifts the skin), Green −19 (darkens the foliage), Red +6
+    - two linear-gradient burns, at −0.85 and −0.23 EV, that pull the bright background down
+    - a looser crop than my hand crop: it keeps the edge of the flag and leaves more headroom
+
+    The finished frame is much moodier than mine. `style.json` → `bw_gray_mixer_foliage` keeps the mixer for frames full of foliage. Gradient burns stay a flag for the photographer.
+  - **#126**, a dim interior crowd under mixed LED light (2★), went B&W with the Club tone sliders and curve unchanged, grayscale on, a −16 vignette and their own crop. It is the rescue rule again: the mixed colour couldn't be saved.
+- **Crops:**
+  - **Backdrop:** they kept 50 of my 60 crops. On 10 they went tighter, to about 0.90 per side, taking more off the top (0.06–0.13) and keeping the feet: #3, #58, #60, #62, #116, #124 and others.
+  - **Party:** they added 7 crops on portrait frames (#37, #376, #418, #453, #607, #663, #707), each trimming the top.
+  - **Rotation:** #108 got −5.7° rotation instead of Upright.
+- **Upright: they added it on 6 backdrop frames** that lean less than 1.4° (#3, #47, #51, #58, #63, #101), so they straighten the backdrop more often than my threshold does. With one job behind it, that is a note, not a rule.
+- **White balance: 4 frames by hand.** #2 +5, #5 +3 (tint +4, and Contrast 15 / Shadows −14), #261 −7 / +3, #442 −3. None of them were my flags (#612, #624), which again shows WB is a by-eye call.
+- **Small extras:**
+  - #292 (the headliner from behind over the crowd): Dehaze +16, Clarity +10, Texture 9, vignette −32.
+  - #126: vignette −16.
+- **Dropped from delivery:** #147, #329 and #659 are now unrated. These are worth noting for the cull.
+- `style.json` v7 records these notes only. `finalize.py` now skips `_note` keys when it applies the bw recipe.
 

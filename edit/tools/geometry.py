@@ -1,6 +1,6 @@
 """Propose crops and flag Upright candidates (Club style: crops keep the original ratio, never rotate).
 
-usage: python3 -I geometry.py <job_dir> [last backdrop frame n]
+usage: python3 -I geometry.py <job_dir> [last backdrop frame n | backdrop ranges like 2-21,47-124]
 Side kept per crop comes from style.json rules_club.geometry (backdrop 0.96, party 0.93 after the 2026-11-16 review).
 reads  <job_dir>/photos.json, people.jsonl (tools/humans.swift)
 writes <job_dir>/geometry.json: {key: {crop: [l, t, r, b] display-normalized or None, tilt, keystone, why}}
@@ -13,7 +13,21 @@ people cut at the frame edge. Upright Auto on 13%, where verticals visibly lean.
 import json, math, os, sys
 import numpy as np
 GEO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'style.json')))['rules_club']['geometry']
-BACKDROP_LAST_N = int(sys.argv[2]) if len(sys.argv) > 2 else None  # frames <= this n are the backdrop phase
+BACKDROP_LAST_N = None  # frames <= this n are the backdrop phase
+BACKDROP_NS = None  # or an explicit set, when backdrop sittings recur through the night
+if len(sys.argv) > 2:
+    if sys.argv[2].isdigit():
+        BACKDROP_LAST_N = int(sys.argv[2])
+    else:
+        BACKDROP_NS = {n for part in sys.argv[2].split(',') for lo, _, hi in [part.partition('-')]
+                       for n in range(int(lo), int(hi or lo) + 1)}
+
+
+def is_backdrop(n):
+    if BACKDROP_NS is not None:
+        return n in BACKDROP_NS
+    return bool(BACKDROP_LAST_N) and n <= BACKDROP_LAST_N
+
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 
 job = sys.argv[1]
@@ -65,7 +79,7 @@ for p in photos:
         others = [h for h in hs if h not in subj]
         U = union(subj)
         need = U[2] - U[0] + 0.04
-        side = GEO['backdrop_side'] if BACKDROP_LAST_N and a_n.get(k, 1e9) <= BACKDROP_LAST_N else GEO['party_side']
+        side = GEO['backdrop_side'] if is_backdrop(a_n.get(k, 10**9)) else GEO['party_side']
         edge_cut = [h for h in hs if (h['x'] < 0.01 or h['x'] + h['w'] > 0.99) and h not in subj]
         if edge_cut:
             why.append(f'{len(edge_cut)} person(s) cut at edge')

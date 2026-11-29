@@ -1,7 +1,8 @@
 """Turn a job's dec_v2.txt plus face metrics into 0/1/2 ratings (v2, after the 2026-10-31 review).
 
-usage: python3 -I resolve_v2.py <job_dir> [user_export.json]
+usage: python3 -I resolve_v2.py <job_dir> [user_export.json] [--dec dec_v3.txt]
 With a Lightroom export of the photographer's ratings, also prints how well v2 matches them.
+--dec reads another label file and writes resolved_<name>.json instead of resolved_v2.json (backtests).
 
 dec_v2.txt kinds:
   R n r        fixed rating
@@ -19,12 +20,19 @@ dec_v2.txt kinds:
   KEY a-b      key moment (blessing, cake, gifts): 1 select, 2 when 6+ frames, 3 when 10+
   PEAK a-b     the night's peak headliner run (crowd packed round the booth): half the frames
                (2026-11-21-22: they kept 6 of 11 and 3 of 7; KEY gave 3 and 2)
+  REP a-b      a scene already covered earlier in the night (the headliner back at the same booth,
+               the same dance-off again): 0 selects (2026-11-28-29: they kept 2 of my 24 there,
+               and 0 of the late packed run)
 In SPK/GRP/KEY/PEAK the runner-up frames get 1, the rest 0.
 """
 import json, math, os, sys
 from collections import Counter
 
-job = sys.argv[1]
+args = sys.argv[1:]
+dec = 'dec_v2.txt'
+if '--dec' in args:
+    i = args.index('--dec'); dec = args[i + 1]; del args[i:i + 2]
+job = args[0]
 J = lambda f: os.path.join(job, f)
 a = json.load(open(J('analysis.json')))
 byn = {x['n']: x for x in a}
@@ -100,7 +108,7 @@ def parse_ns(spec):
 
 rating = {}
 set_of = {}  # frame -> the members of its labelled set
-for line in open(J('dec_v2.txt')):
+for line in open(J(dec)):
     p = line.split()
     if not p or p[0].startswith('#'):
         continue
@@ -110,6 +118,10 @@ for line in open(J('dec_v2.txt')):
             set_of[n] = ns
     if kind == 'R':
         rating[ns[0]] = int(p[2])
+        continue
+    if kind == 'REP':
+        for n in ns:
+            rating[n] = 0
         continue
     if kind == 'C':
         fs, closed, _ = face_info(ns[0])
@@ -156,14 +168,20 @@ for n, r in list(rating.items()):
             rating[alt[0] if alt else n] = 2
 
 print('v2 counts', sorted(Counter(rating.values()).items()))
-json.dump({str(n): r for n, r in rating.items()}, open(J('resolved_v2.json'), 'w'))
+out = 'resolved_v2.json' if dec == 'dec_v2.txt' else 'resolved_' + os.path.splitext(dec)[0] + '.json'
+json.dump({str(n): r for n, r in rating.items()}, open(J(out), 'w'))
 
-if len(sys.argv) > 2:
-    user = {p['id']: (p.get('rating') or 0) for p in json.load(open(sys.argv[2]))['photos']}
-    u2 = {n for n in byn if user[byn[n]['id']] == 2}
-    v1 = {int(n) for n, r in json.load(open(J('resolved.json')))['rating'].items() if r == 2}
-    v2 = {n for n, r in rating.items() if r == 2}
-    for name, s in (('v1', v1), ('v2', v2)):
+if len(args) > 1:
+    user = {p['id']: (p.get('rating') or 0) for p in json.load(open(args[1]))['photos']}
+    # club scale (1 = deliver): any star is a keep; select/maybe scale: 2 is a select
+    snap = J('claude_ratings.json')
+    club = os.path.exists(snap) and json.load(open(snap)).get('scale', '').startswith('1 = deliver')
+    u2 = {n for n in byn if (user[byn[n]['id']] >= 1 if club else user[byn[n]['id']] == 2)}
+    runs = []
+    if os.path.exists(J('resolved.json')):
+        runs.append(('v1', {int(n) for n, r in json.load(open(J('resolved.json')))['rating'].items() if r == 2}))
+    runs.append(('v2', {n for n, r in rating.items() if r == 2}))
+    for name, s in runs:
         hit = len(s & u2)
         print(f'{name}: {len(s)} selects, {hit} match yours ({hit / len(s):.0%} precision, '
               f'{hit / len(u2):.0%} of your {len(u2)} selects)')

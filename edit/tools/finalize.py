@@ -24,7 +24,7 @@ def apply(k, toks):
     p = P[k]
     for t in toks:
         if t == 'BW':
-            p['settings'].update(style['bw']); p.setdefault('why', []).append('B&W')
+            p['settings'].update({k2: v for k2, v in style['bw'].items() if not k2.startswith('_')}); p.setdefault('why', []).append('B&W')
         elif t.startswith('why='):
             p.setdefault('why', []).append(t[4:])
         elif '=' in t:
