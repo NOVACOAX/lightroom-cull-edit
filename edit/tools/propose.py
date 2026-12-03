@@ -102,7 +102,11 @@ for row in meas:
     if o.get('skin_L', 99) <= R['bw_flag_skin_L_max'] or s['Exposure2012'] >= R['bw_flag_exposure_min']:
         flags.append('bw_candidate')
     flags.append('crop_check')
-    props[k] = {'settings': s, 'flags': flags, 'why': why, 't': t, 'id': p.get('id')}
+    # 2026-12-03 (2026-12-02 review): dark frames (low overall mean, e.g. night backdrop, dim lounge) are lifted
+    # past the skin target, +ev_per_10 for every 10 luma under mean_max; applied after scene snapping
+    DL = R.get('dark_lift')
+    lift = round(DL['ev_per_10'] * (DL['mean_max'] - o['mean']) / 10, 2) if DL and o['mean'] < DL['mean_max'] else 0
+    props[k] = {'settings': s, 'flags': flags, 'why': why, 't': t, 'id': p.get('id'), 'dark_lift': lift}
 
 # harmonise exposure inside a scene (frames shot within scene_gap_s of each other)
 keys = sorted(props, key=lambda k: (props[k]['t'] or 0, k))
@@ -126,6 +130,10 @@ for sc in set(p['scene'] for p in props.values()):
             props[k]['settings']['Exposure2012'] = med
 for p in props.values():
     p.pop('t', None); p.pop('skin_over', None)
+    dl = p.pop('dark_lift', 0)
+    if dl:
+        p['settings']['Exposure2012'] = round(min(p['settings']['Exposure2012'] + dl, R['dark_lift']['cap']), 2)
+        p['why'].append(f'dark frame: +{dl} EV')
     da = p.pop('dark_add', 0)
     if da:  # very dark frames (mean luma < 60): the photographer lifts these well past the skin target
         A = style['rules_' + preset.lower()]['auto']

@@ -25,7 +25,7 @@ Camera: Nikon D850 shooting **JPEG**, not raw (camera profile "Embedded"). JPEGs
 - **Bright, clean and colourful, but not washed out.** Mean brightness barely moves (139 → 140). The ends spread: the 2nd percentile goes 37 → 24 (deeper blacks) and the 95th percentile goes 205 → 218 (brighter highlights). The punch comes from the Blacks slider and the parametric curve, not the Contrast slider, which stays at 0 in 63% of frames.
 - **Saturated and vivid.** Mean saturation is up about 55% (0.22 → 0.34). It comes mostly from Vibrance, which protects skin. The event colour (purple) pops. Blue walls become clean sky blue, and green walls become saturated lime.
 - **Rich, warm skin.** Skin Lab a* goes 9.5 → 14.8 and b* goes 15 → 22.5. Skin brightness is lifted to about L* 45–50 (median 49.5).
-- **Neutral to slightly cool white balance.** Warm casts get cooled (a yellow corridor got −16). Small cool nudges (−1 to −5) keep walls and backdrops clean. A green-wall cast on skin gets Tint +5 to +10 (magenta).
+- **Neutral to slightly cool white balance.** Warm casts get cooled (a yellow corridor got −16). Small cool nudges (−1 to −5) keep walls and backdrops clean. A green-wall cast on skin gets Tint +5 to +10 (magenta). On 2026-12-02 daylight frames were warmed (+1 to +12, Tint +2 to +16) and only evening tungsten frames were cooled.
 
 ### Base: applied to every select
 
@@ -42,7 +42,7 @@ This is the **Ceremony** user preset, toned down for this job (Vibrance 33 → 2
 
 ### Per photo, on top of the base
 
-- **Exposure follows skin brightness.** It correlates −0.55 with skin brightness and only −0.2 with overall brightness. Original skin L* below 38 gets about +0.45; 38–43 gets +0.35; 43–53 gets +0.10 to +0.15; 53 and up gets 0. The darkest rescues go up to +1.0. The median is +0.18, and 82% of frames get some lift.
+- **Exposure follows skin brightness.** It correlates −0.55 with skin brightness and only −0.2 with overall brightness. Original skin L* below 38 gets about +0.45; 38–43 gets +0.35; 43–53 gets +0.10 to +0.15; 53 and up gets 0. The darkest rescues go up to +1.0. The median is +0.18, and 82% of frames get some lift. Since 2026-12-02, dark frames (mean luma under 75) also get +0.15 EV per 10 luma below 75 (`rules.dark_lift`).
 - **Dark frames lifted a lot** often have Highlights and Whites reset to 0, so the lift doesn't go flat. The stage, cake and blessing frames show this.
 - **Bright venue and window shots** pull Highlights −45 to −60 and Whites −45, and lift Shadows +35 to +40. These are often paired with a linear gradient mask that pulls down the ceiling or window (006, 053), or lifts a dark foreground crowd (171, 244–247). All masks are mild linear gradients, with local exposure of ±0.1–0.5 EV.
 - **Contrast** is +5 to +10 on flat stage and blue-wall series and on food. Texture +12 to +15 goes on food and night portraits.
@@ -118,6 +118,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 237 (209 1★ + 23 2★ + 5 3★) | 235 (206 `Edited`, 24 `Edited-1`, 5 `Edited-2`) | 0 | 107 (+4 theirs) | edited by Claude 2026-11-22; reviewed 2026-11-22 |
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 125 (111 1★ + 14 2★) | 121 (107 `Edited`, 14 `Edited-1`) | 0 | 68 (+1 theirs) | edited by Claude 2026-11-23; reviewed 2026-11-23 |
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
+| 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
 
 ## Learnings
 
@@ -269,4 +270,31 @@ They haven't exported yet, so the review reads all 170 frames from the catalog (
   - #126: vignette −16.
 - **Dropped from delivery:** #147, #329 and #659 are now unrated. These are worth noting for the cull.
 - `style.json` v7 records these notes only. `finalize.py` now skips `_note` keys when it applies the bw recipe.
+
+### 2026-12-02: Ceremony edit by Claude (2026-12-03)
+
+The first family event edited by Claude, and the first with the Ceremony preset since the graduation it was learned from.
+
+- **All 185 selects (2★)** got the toned-down Ceremony base (Vibrance 25, Blacks −23, Shadows 0, the Ceremony curve and green/aqua HSL), with exposure from the skin target. The median is +0.15 EV and the range is 0 to +0.45. Highlights −8 / Whites −16 on most frames; the 42 dark lifted frames have both at 0, as the graduation's were.
+- **Crops: 108 (58%)**, more than the graduation's 42%. The terrace backdrop sittings and long dinner tables leave dead space at the edges, and the README rule picked them. Vetoed after the `geom_sheets` check: the big sung tribute group (#448, #451), where a 0.93 side cut clips the people on the end, and the final group (#616).
+- **Upright: 70**, on frames at 24 mm or wider or leaning ≥ 1.4°. This follows the graduation (Upright on 10 of 13 wide-lens frames), not the 3° party threshold of the club nights. Vetoed on the guestbook flat-lay (#481), whose −26 keystone is the camera angle, not a lean. Test renders of the strongest corrections (#147, #163, #242, #394, #400, #431, #451, #616) show no white wedges.
+- **No B&W.** `propose.py` flagged #27 (no skin found, mean 54), but it is a colour arrival shot through glass doors that holds up in colour.
+- **No white balance.** Ceremony cools warm casts, and `propose.py` asks for −3 on 32 frames, −5 on 12 and −10 on 10, mostly under the terrace bulbs and the indoor lounge's tungsten pendants. The connector won't write `IncrementalTemperature`, and no catalog frame carries a cooling value to copy from. The 22 frames at −5/−10 are flagged for the photographer.
+- **Applied in about 65 Lightroom calls:** the base from one finished frame to the other 184 (whitelisted keys), Upright copied to 69, 13 exposure groups set once and copied, the 4 common crop shapes set once and copied, and 18 one-off crops. `verify.py` on the readback: 185/185 match `claude_settings.json`.
+
+### 2026-12-02 review (2026-12-03)
+
+They exported 184 to `Edited/`; the review reads all 185 from the catalog (`get_photo_metadata`, `theirs_1/2.json`) with `jobs/2026-12-02/review_catalog.py`. White balance came from `copy_develop_settings` dry runs (`their_wb.json`). **They changed 134 of 185**, most of them only in exposure.
+
+- **Exposure: they lifted dark frames past the skin target.** 106 changed, 89 up and 17 down. The lifts follow the overall frame mean, not skin: night backdrop sittings (scenes at mean 53–59) went +0.3, the dim lounge tribute (#347–355) to +0.9–1.0, while frames with the same skin L* in brighter scenes stayed put.
+  - **New rule (`style.json` v8, `rules.dark_lift`):** +0.15 EV per 10 luma the frame mean is under 75, capped at +1.0, added after scene snapping. Exposure MAE: 2026-12-02 0.130 → 0.106, 2026-10-31 0.128 → 0.129 (unchanged; few frames there are that dark). The Club output is byte-identical.
+  - Not adopted: −0.1 EV for p98 ≥ 230. They darkened 8 of 19 such frames here, but the rule backtested 0.106 → 0.108 here and 0.129 → 0.127 on the graduation, which isn't consistent.
+- **B&W: they made #27 (_DSC3112) B&W.** It was the one `bw_candidate` (no skin, mean 54) and I kept it in colour. Their version: grayscale, +1.69 EV, Highlights −34, Blacks 0, no gray mixer. When the flag fires on a frame this dark, take it B&W.
+- **White balance goes both ways by light, not one way.** 30 frames got a custom WB:
+  - Daylight arrival frames before sunset (#3–112, except #64) were *warmed* +1 to +12 and tinted magenta +2 to +16, including two I flagged to cool (#14 b* 17, #17).
+  - Evening frames under the bulbs and lounge pendants were cooled −1 to −10 (17 frames). Where they did, my magnitudes matched (#142, #431, #473, #569 exactly). But only 9 of my 54 cooling flags were acted on (4 of the 22 strong ones), so the flags are low precision on this kind of event. Still not writable; keep them as flags only.
+- **Crops agree.** They kept 74 of my crops exactly and moved 32 (median area unchanged, 0.86 party / 0.92 backdrop), added 11 and removed 2. My veto on the tribute group was wrong: they cropped #451 to 0.76. They also cropped the 16 mm toasts (#581, #584) to about 0.76.
+- **Upright: 82% agreement, rule unchanged.** They kept 56 of my 70, removed 14, added 20 (76 in all). Removed: mostly the balloon/hedge backdrop sittings (#163–196) and the 16 mm toasts (#581–588). Added: whole indoor-lounge scenes with strong lines (#421–427, #503–514, #551–569) at 30 mm and small tilt. No focal/tilt/backdrop rule scored better (best 153/185 vs 151/185); it follows the room's lines, which `geometry.py` doesn't measure.
+- **Other:** Highlights pulled hard on 6 bright-window frames (−19 to −50), a −12 vignette on #23, and Vibrance 20 on #56.
+- **Cull feedback:** #149 (_DSC3242, backdrop) and #242 (_DSC3337, the buffet) went down to 1★.
 

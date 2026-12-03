@@ -6,7 +6,7 @@ Claude culls a Lightroom Classic folder to 0 / 1 / 2 stars, then learns from the
 
 The scale depends on the job. Check with the photographer which one a job uses.
 
-- 2026-10-31: 2 = select, 1 = maybe, 0 = reject.
+- 2026-10-31 and 2026-12-02 (family events): 2 = select, 1 = maybe, 0 = reject.
 - 2026-11-08-09, 2026-11-14-15, 2026-11-21-22 and 2026-11-22-23 (club nights): 1 = delivered, 2 = a small set sent separately to specific people (picked by who is in it, not by quality), 0 = reject. **For selection, a 2★ counts as a 1★.** Claude writes 1/0 and leaves the 2★ set to the photographer.
 
 The 2026-10-31 scale in detail:
@@ -84,6 +84,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-11-21-22 | Club night (outdoor venue, headliner DJ) | 645 | 219 / 426 (1 = deliver) | 209 1★ + 23 2★ + 5 3★ / 408 | 2026-11-22 |
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 475 | 129 / 346 (1 = deliver) | 111 1★ + 14 2★ / 350 | 2026-11-23 |
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 724 | 184 / 540 (1 = deliver) | 153 1★ + 17 2★ / 554 | 2026-11-30 |
+| 2026-12-02 | 50th birthday dinner (family event) | 618 | 164 / 90 / 364 | 185 / 109 / 324 | 2026-12-03 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -179,3 +180,16 @@ The photographer changed 76 of 724 ratings: 31 promotions and 45 demotions. They
 - **The 2★ set is again a few specific people:** the opening subject (#3, 5, 11), one guest's close portraits (#112, 114), #126, #418, a late couple (#603, 607, 612, 618, 624), one guest (#666, 670) and one late group (#683, 686, 689). Claude can't predict it.
 - **Dim couples late in the night were dropped** (#536, #539, #544, #627, #630, #633, #653, #655), while brighter late groups gained a second frame (#682–687). Not a rule yet; watch the last hour next time.
 - **Dropped later, during the edit:** #147 (the headliner arriving, dim), #329 and #659 (all 1★). That leaves 167 kept.
+
+### 2026-12-02 review (2026-12-03)
+
+The second family event, back on the 2 / 1 / 0 scale. The photographer changed 88 of 618 ratings: 55 promotions and 33 demotions, 29 of them 2→1, so most of my demoted picks still counted as maybes. They kept 185 selects (30%). Claude's precision was **80%** and it found **71%** of their selects, close to the graduation job (73% / 69%). The change sheets are `review/changes_*.jpg` in the job folder.
+
+- **Long key moments get about 4 selects.** They kept 4 in each of the bottles (13 frames), the three cake runs (12, 10 and 9 frames), the walking-stick gift (12) and the glasses clinked down the table (24); `KEY` gave 3, 3, 3, 2, 3 and 3. The guest of honour's own speech got 4 of 11 (`SPK` gave 2), and the long sung tribute by a big group round the guest of honour got 6 of 16 (`BIG` gave 3).
+- **Raising the counts doesn't help yet.** `KEY` at 2 / 3 / 4 for 5 / 9 / 12+ frames matches their counts but adds **no** matching frames here: 131 matched either way and precision fell to 76%. It also cost 1–4 points on every club job. Inside a long burst of near-identical frames, the extra picks land on other frames than theirs. `resolve_v2.py` is unchanged.
+- **Which frame, not how many, is most of the gap.** There were 20 winner swaps, 8 of them in the cake-feeding runs. They took the frame at the peak of the action (cake at the mouth, the embrace, both cheeks kissed) over the frame with the cleaner face. The winner score picked one of their frames in 95 of 117 sets (81%); no other formula in `eval_scoring.py` did better.
+- **Wide shots follow the guest of honour.** Guest-table and hall wides without the guest of honour went 2→1 (#79, #104, #109, #268, #281, #549). Wides with the guest of honour in them were promoted (#212, #208, #325, #331). Label the first `S1` and the second `S`.
+- **Hugs with a face showing are keepers at a family event** (#85, #216, #373 promoted), unlike club nights. Greeting pairs went to the frame where the embrace is happening (#36, #38, #56).
+- **Decor:** they kept the symmetric, centred long-table frame (#3 over #1) and the flower foreground (#5, #23), and dropped the table-and-balloon repeat (#10). For the dessert table they kept two close frames (#236, #237) over the wide one (#233), the opposite of the graduation's food rule.
+- **Also promoted:** two tight table candids I had rejected as obscured (#286, #287), and one frame of a guest photographing the guest of honour at the arch (#117). The guest of honour setting up before the portraits (#61–63) got nothing, and one speaker's run (#463–466) got 0.
+- **Backtest:** `dec_v3.txt` (the wide-shot, hug and big-group-as-`KEY` relabels) gives 164 selects at **81% / 72%**, a small in-sample gain.

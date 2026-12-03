@@ -32,8 +32,11 @@ changed = [p for p in mine if now.get(p['id'], p['rating']) != p['rating']]
 swaps = []
 byset = {}
 for p in mine:
-    if p['set']:
-        byset.setdefault(tuple(p['set']['members']), []).append(p)
+    # older snapshots carry 'set'; newer ones only the dec label in 'why' (e.g. "GRP 64-70")
+    key = tuple(p['set']['members']) if p.get('set') else \
+        (p['why'] if p['why'].split()[0] not in ('single', 'R', 'C') else None)
+    if key:
+        byset.setdefault(key, []).append(p)
 for members, ps in byset.items():
     lost = [p for p in ps if p['rating'] == SEL and now.get(p['id']) < SEL]
     won = [p for p in ps if p['rating'] < SEL and now.get(p['id']) >= SEL]
