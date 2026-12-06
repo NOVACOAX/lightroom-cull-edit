@@ -119,7 +119,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 125 (111 1★ + 14 2★) | 121 (107 `Edited`, 14 `Edited-1`) | 0 | 68 (+1 theirs) | edited by Claude 2026-11-23; reviewed 2026-11-23 |
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
-| 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (102 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
+| 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 
 ## Learnings
 
@@ -318,6 +318,6 @@ They exported all 162 (141 1★ to `Edited`, 21 2★ to `Edited-1`). The review 
   - Others went up 0.1–0.2 (#32, #34, #75, #85, #91, #118), and two headliner-booth frames went up despite bright skin (#349 0 → +0.3, #350 0 → +0.2). That is the opposite of 2026-11-28-29, where bright booth frames went below 0.
 - **Upright: they kept 30 of my 35 and added 5**, 94% agreement per frame. They removed it from #147, #160, #173, #238 and #251, which lean 1.9–3.4°, more than most frames, and added it on #12, #15, #34, #218 and #349, which lean only 0.2–1.3°. The tilt `geometry.py` measures is not what they straighten by. That's the same finding as 2026-12-02; no rule.
 - **Late dim frames lose a little colour.** The fur-hat dancer (#462, #464), #366, #456 and #473 went from Vibrance 29 to 20–24, all lifted ambient frames. Dehaze +35 on #456 and +18 on #473, two hazy late frames (as #292 on 2026-11-28-29). Two jobs now show Dehaze on haze; still a by-eye call.
-- **Crops:** they kept 98 of my 103 exactly. They loosened #51 and #174 to almost full frame, nudged #60 and #251 (with a 0.03° straighten), and tightened the close pair #368 by 10% top and right.
+- **Crops:** they kept 99 of my 103 exactly. They loosened #51 and #174 to almost full frame and nudged #60 and #251 (with a 0.03° straighten). They added one crop: the close pair #368, 10% off the top and right.
 - **White balance:** only #41 (Tint +5, Temperature as shot). None of my 14 warming flags were acted on, so on Club nights the flags remain low value.
 
