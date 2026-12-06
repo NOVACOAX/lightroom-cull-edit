@@ -85,6 +85,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 475 | 129 / 346 (1 = deliver) | 111 1★ + 14 2★ / 350 | 2026-11-23 |
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 724 | 184 / 540 (1 = deliver) | 153 1★ + 17 2★ / 554 | 2026-11-30 |
 | 2026-12-02 | 50th birthday dinner (family event) | 618 | 164 / 90 / 364 | 185 / 109 / 324 | 2026-12-03 |
+| 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -193,3 +194,17 @@ The second family event, back on the 2 / 1 / 0 scale. The photographer changed 8
 - **Decor:** they kept the symmetric, centred long-table frame (#3 over #1) and the flower foreground (#5, #23), and dropped the table-and-balloon repeat (#10). For the dessert table they kept two close frames (#236, #237) over the wide one (#233), the opposite of the graduation's food rule.
 - **Also promoted:** two tight table candids I had rejected as obscured (#286, #287), and one frame of a guest photographing the guest of honour at the arch (#117). The guest of honour setting up before the portraits (#61–63) got nothing, and one speaker's run (#463–466) got 0.
 - **Backtest:** `dec_v3.txt` (the wide-shot, hug and big-group-as-`KEY` relabels) gives 164 selects at **81% / 72%**, a small in-sample gain.
+
+### 2026-12-05-06 review (2026-12-06)
+
+The photographer changed 57 of 475 ratings: 41 promotions and 16 demotions. They kept 162 (34%): 141 1★ and 21 2★. Claude's precision was **89%** and it found **84%** of their keeps. About 300 of the frames were backdrop sittings, and most of the changes are there. The change sheets are `review/changes_*.jpg` in the job folder.
+
+- **A sitting that changes framing is two sets.** When the photographer stepped in from full length to a close vertical, or the pose changed outright (sitting on the stool, back to camera, a friend joining), they kept one of each. Examples: #206–208 (4058 + 4060), #300–304 (4156 + 4158/4159), #216–222 (5 of 7 kept across both framings), #248–250, #251–253 and #185–190 (solo, then with a man). Split the `GRP` label at the framing change, as #96–99 / #100–104 already were. Doing it automatically (split where the largest face grows ≥1.8×) added 5 matches for 11 extra picks across five club jobs, so it stays a labelling call, not a resolver rule.
+- **A subject already covered close-up gets nothing for a repeat run.** The blue-jacket woman talking to camera (#122–127) got 0 after her close-ups (#105–107) had been kept. Label such runs `REP`.
+- **Band sets: one frame each, again.** They kept 3853, 3855 and added the keyboard frame 3860 (#36–39). That makes two club nights in a row. Label a band set with a clear player `S`; keep wide crowd-only band frames `S1`.
+- **Wide crowd runs: the frame with a clear face in the foreground** (4236 over 4232, 4296 over 4291). This was the existing rule; the score missed it because the foreground face is soft.
+- **The headliner booth is kept generously again:** 13 frames against Claude's 11 (#326–330 and #347–350 each got one more). The first DJ booth swapped 4085 for 4088, the DJ at the decks under the banner.
+- **Dropped:** the dim corridor handshake (#128–131), the C singles 3907 and 4046, 4172, 4209 and 4329.
+- **The 2★ set is backdrop portraits this time:** 21 frames, mostly the opening couples and solos (3823–3943) and the man in white with the orange hat (4121–4123). Claude still can't predict it.
+- **Backtest:** `dec_v3.txt` (framing splits, `REP` on #122–127, band #36–39 as `S`) gives 154 selects at **90% / 86%**.
+

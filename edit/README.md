@@ -119,6 +119,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-22-23 | Club night (indoor venue, band then DJ) | 125 (111 1★ + 14 2★) | 121 (107 `Edited`, 14 `Edited-1`) | 0 | 68 (+1 theirs) | edited by Claude 2026-11-23; reviewed 2026-11-23 |
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
+| 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | — | 0 | 103 | edited by Claude 2026-12-06 |
 
 ## Learnings
 
@@ -297,4 +298,14 @@ They exported 184 to `Edited/`; the review reads all 185 from the catalog (`get_
 - **Upright: 82% agreement, rule unchanged.** They kept 56 of my 70, removed 14, added 20 (76 in all). Removed: mostly the balloon/hedge backdrop sittings (#163–196) and the 16 mm toasts (#581–588). Added: whole indoor-lounge scenes with strong lines (#421–427, #503–514, #551–569) at 30 mm and small tilt. No focal/tilt/backdrop rule scored better (best 153/185 vs 151/185); it follows the room's lines, which `geometry.py` doesn't measure.
 - **Other:** Highlights pulled hard on 6 bright-window frames (−19 to −50), a −12 vignette on #23, and Vibrance 20 on #56.
 - **Cull feedback:** #149 (_DSC3242, backdrop) and #242 (_DSC3337, the buffet) went down to 1★.
+
+### 2026-12-05-06: Club edit by Claude (2026-12-06)
+
+- **All 162 kept frames** (141 1★ and 21 2★, after the cull review) got the Club preset, with exposure from the skin target. The median is +0.23 EV. The backdrop flash at this venue sits at skin L* 38–47, so most sittings got +0.1 to +0.3. The dim late tables and dance floor got +0.4 to +0.95 with Shadows +20, and the frames in the headliner booth are flash-bright (skin L* 51–63) but stay at 0, because only #322 is hot enough for the v6 −0.2 rule. Test renders of #6, #234, #368, #105 and #11 looked right before the batch.
+- **Crops: 103 (64%)** by the README rule on `geometry.py` proposals. Backdrop sittings recur all evening (`backdrop.txt`: #2–26, #40–142, #147–179, #183–227, #237–305). There were no vetoes.
+- **Upright: 35**, 31 of them backdrop. On #11 (_DSC3832) Upright clips the shoes of a full-length frame; it was kept, as on 2026-11-22-23.
+- **Alt matte look on #105 (_DSC3932)**, the ultra-wide close-up, 2★.
+- **No B&W.** `bw_candidate` fired on #384 (_DSC4241) and #458 (_DSC4317), but both show skin and hold up in colour, so by the rescue rule they stay colour.
+- **No white balance.** 14 frames are flagged for warming (+6 to +10, a blue cast under the booth's LED and the backdrop light), but it still can't be written.
+- **Applied in about 120 Lightroom calls:** one preset copy from the 2026-11-21-22 donor frame to 161 frames, 117 per-frame groups (25 set once and copied), and the alt frame. `verify.py` on the readback: 162/162 match `claude_settings.json`.
 

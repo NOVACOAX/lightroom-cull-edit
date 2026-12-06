@@ -16,6 +16,8 @@ dec_v2.txt kinds:
   GRP a-b      one sitting of a person or small group (under ~8 people): 1 select, 2 when 6+ frames
                (2026-11-14-15: 125 of 137 sittings of 2-5 frames kept 1; 7 of 13 sittings of 6+ kept 2).
                A person's separate visits or locations are separate GRP sets, not one merged set.
+               So is a change of framing or pose inside one sitting: full length -> close vertical,
+               seated, back turned, a friend joining (2026-12-05-06: they kept one of each).
   BIG a-b      large group (~8+ people, judged on the contact sheet): 2 selects, 3 when 7+ frames
   KEY a-b      key moment (blessing, cake, gifts): 1 select, 2 when 6+ frames, 3 when 10+
   PEAK a-b     the night's peak headliner run (crowd packed round the booth): half the frames
