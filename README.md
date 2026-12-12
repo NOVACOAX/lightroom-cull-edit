@@ -10,6 +10,7 @@ Claude culls a shoot to star ratings, edits the selects in the photographer's st
 |---|---|
 | [`cull/`](cull/README.md) | Rates every frame 0 / 1 / 2 stars: burst grouping, sharpness and exposure, face quality and blink detection (macOS Vision), a per-set winner score, and a review loop that compares Claude's ratings with the photographer's. |
 | [`edit/`](edit/README.md) | Proposes Develop settings per photo from a learned style (`style.json`): a base preset per client, skin-brightness exposure targets, scene-consistent syncing, 3:2 crops from people detection, Upright flags, an alternate matte look and a B&W rescue recipe. A review loop diffs the photographer's final edits against Claude's. |
+| [`mcp/`](mcp/README.md) | Local patch for the Lightroom Classic MCP connector so it can set white balance on JPEGs (`IncrementalTemperature` / `IncrementalTint`). Re-run after every connector update. |
 
 Each folder's README documents the pipeline step by step and keeps a running log of what each review taught. The numbers in those logs come from real shoots and show how the rules were tuned.
 

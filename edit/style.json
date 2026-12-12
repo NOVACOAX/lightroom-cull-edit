@@ -171,7 +171,7 @@
    "apply_if_b_mid_above": 20,
    "min": -22,
    "max": 10,
-   "how": "The connector rejects IncrementalTemperature; copy_develop_settings (no whitelist) from a donor frame that already carries the wanted IncrementalTemperature, then restore the frame's own Exposure, Highlights, Shadows, crop and Upright. Keep one donor frame per temperature (e.g. +3, +5, +6, +10, +12, -6, -7, -12, -14) in the catalog; when the donor folders are removed, WB has to be set by hand.",
+   "how": "Since 2026-12-12 the connector is patched locally (mcp/patch_lightroom_mcp.py) and set_develop_settings writes IncrementalTemperature / IncrementalTint (-100 to 100) directly; get_photo_metadata reads them back. Absolute Temperature / Tint are saved but do nothing on a JPEG. No donor frames are needed. If a connector update drops the patch, re-run the script.",
    "auto_apply": false
   },
   "geometry": {

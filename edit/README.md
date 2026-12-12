@@ -17,7 +17,7 @@ The club-night exports carry the brand's logo watermark, so that client has its 
 
 ## The Ceremony style (learned from 2026-10-31: 247 edits vs. their originals)
 
-Camera: Nikon D850 shooting **JPEG**, not raw (camera profile "Embedded"). JPEGs have little latitude, so colour casts and underexposure can't always be fixed. That is why B&W exists as a rescue (see below). White balance moves are `IncrementalTemperature` / `IncrementalTint`, not Kelvin.
+Camera: Nikon D850 shooting **JPEG**, not raw (camera profile "Embedded"). JPEGs have little latitude, so colour casts and underexposure can't always be fixed. That is why B&W exists as a rescue (see below). White balance moves are `IncrementalTemperature` / `IncrementalTint`, not Kelvin. The stock connector can't write them; the local patch in [`mcp/`](../mcp/README.md) adds them (2026-12-12).
 
 ### The gallery as a whole
 
