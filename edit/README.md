@@ -120,7 +120,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
-| 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12 |
+| 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 
 ## Learnings
 
@@ -337,4 +337,19 @@ They exported all 162 (141 1★ to `Edited`, 21 2★ to `Edited-1`). The review 
   - **A write needs `WhiteBalance: "Custom"` in the same call.** `IncrementalTemperature` alone on an As Shot photo reports success but often doesn't stick (2 of 3 test writes were lost).
 - **Applied in about 75 Lightroom calls:** the preset copy from the 2026-11-21-22 donor frame, then 70 per-frame groups. `verify.py` on the readback: 107/107 match `claude_settings.json`.
 - **Apply mistake, fixed:** the first preset copy used a hand-typed target list, which hit 6 rejected frames and missed 7 kept ones. The 6 were restored by copying the same keys from an untouched frame (a dry run confirms they match it), and the 7 were copied. **Always take target ids from `apply_plan.json`, never retype them.**
+
+### 2026-12-11-12 review (2026-12-12)
+
+They haven't exported yet (2 frames in `Edited/`), so the review reads all 107 frames from the catalog: `theirs_1/2.json`, with `review_catalog.py`, which now compares white balance against mine. **They changed 46 of 107**, and 36 of those changes are white balance.
+
+- **They kept all of my white balance:** the 24 warmed party frames (one got +2 more), the 3 cooled backdrop frames and the 4 tint fixes.
+- **They cooled the backdrop, which I had left alone:** 38 of 76 backdrop frames, median −10 (−4 to −19). Their result is that the banner whites read slightly cool and the red carpet less orange.
+  - The amount follows the whole-frame mid-tone b* from `measure.py` (r = −0.61) better than my neutral-white measurement (r = −0.49). I had dismissed that number as banner and carpet colour, but that warmth is exactly what they correct.
+  - New rule (`style.json` → `rules_club.wb.backdrop`): b_mid > 10 → temperature −(b_mid − 8), down to −20. On the backdrop this back-tests at MAE 3.05 against 4.55 for doing nothing.
+  - Some whole runs were left as shot (#64–127: 5 of 29 touched), so check each sitting by eye.
+- **White balance is now applied, not only flagged.** `tools/neutral.py` measures neutrals on small renders, and `tools/wb_plan.py` turns those and `measure.py`'s b_mid into a plan. On this job the new rules would have been off by 2.2 units per frame on average, against 2.9 for what I applied and 5.1 for doing nothing. The 2.9 is flattered, because they started from my values.
+- **Upright: they added it on 10 backdrop frames leaning 0.5–1.3° and removed it from #80 (1.6°).** This is the second job in a row, so the backdrop threshold drops from 1.4° to 1.2° (`rules_club.geometry.upright_tilt_backdrop`, which `build_final.py` now reads). On these 76 frames that gives 3 wrong adds and 6 misses, against 1 and 10 before. Keystone predicts nothing.
+- **Crops:** they zoomed 7 backdrop crops in to about 0.87–0.95 per side, mostly group sittings with a lot of carpet, and added one on #209 and one on the party frame #246. This is by eye, so there is no rule change; the 0.96 default stays.
+- **The 2★ personal set got darker shadows:** Shadows −10 to −45 on 5 of the 2★ backdrop portraits (#11, #12, #14, #34, #133). This is a mood choice for that set, not a Club rule.
+- **Exposure:** only 4 small tweaks (+0.2 on #37 and #98, +0.1 on #246, −0.1 on #35). The skin-target exposure holds.
 

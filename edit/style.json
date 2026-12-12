@@ -172,13 +172,34 @@
    "min": -22,
    "max": 10,
    "how": "Since 2026-12-12 the connector is patched locally (mcp/patch_lightroom_mcp.py) and set_develop_settings writes IncrementalTemperature / IncrementalTint (-100 to 100) directly; get_photo_metadata reads them back. Always send WhiteBalance \"Custom\" in the same call ({\"WhiteBalance\": \"Custom\", \"IncrementalTemperature\": t, \"IncrementalTint\": n}): without it the write reports success but often does not stick. Calibration (2026-12-12, Club look, JPEG): +10 temperature = about +5 b* on neutrals; -10 tint = about -1.7 a*. Club 2026-12-11-12: measured neutrals on a small export (median b* of low-chroma pixels), warmed party frames toward b* -4 (+4 to +14), cooled backdrop frames only when their whites were above b* +5; tint -10 when mid-grey a* >= 3.5. Cull-time b_mid is misleading on the backdrop (orange banner, red carpet). Absolute Temperature / Tint are saved but do nothing on a JPEG. No donor frames are needed. If a connector update drops the patch, re-run the script.",
-   "auto_apply": false
+   "auto_apply": true,
+   "party": {
+    "_note": "2026-12-11-12: ambient party frames measured on small renders (tools/neutral.py) read b* -6 to -13; warmed toward b* -4 (not fully neutral, keeps the night look): temp = round((-4 - b)/0.5), 0 if < +4, max +14. They kept all 24 (one +2 extra).",
+    "target_b": -4,
+    "min_apply": 4,
+    "max": 14
+   },
+   "backdrop": {
+    "_note": "2026-12-11-12 review: they cooled 38 of 76 flash backdrop frames (median -10, -4 to -19); I had cooled 3. Their amount follows the whole-frame mid-tone b_mid from measure.py (r=-0.61), not the neutral whites (r=-0.49): they judge the frame's overall warmth (orange banner, red carpet). Rule: b_mid > 10 -> temp = max(-20, -(b_mid - 8)). Back-test MAE 3.05 vs 4.55 doing nothing. Whole runs were left alone (#64-127: 5 of 29 touched), so check each sitting by eye.",
+    "apply_if_b_mid_above": 10,
+    "target_b_mid": 8,
+    "min": -20
+   },
+   "tint": {
+    "_note": "Tint -10 on purple-lit party frames (mid-grey a* >= 3.5); 4 of 4 kept. -10 tint moves a* only about -1.7.",
+    "if_mid_a_at_least": 3.5,
+    "tint": -10
+   },
+   "_note_2026_12_12": "Since 2026-12-12 WB is applied, not only flagged: tools/wb_plan.py turns neutral.py measurements (party) and measure.py b_mid (backdrop) into a plan. The old b_mid flag (apply_if_b_mid_below/above) stays for jobs without backdrop.txt."
   },
   "geometry": {
    "_note": "Review 2026-11-16: of my 112 crops they kept 92 unchanged. Backdrop crops were too tight: 16 of 57 loosened to keep ~0.95 per side, so backdrop crops now keep 0.96 per side. Party crops were right (51 of 55 kept as is), and they added 12 more on party frames for clutter/edges, which the subject-span rule can't see. Upright: 25 of mine kept but one; they added 2.",
    "backdrop_side": 0.96,
    "party_side": 0.93,
-   "_note_2026_11_30": "Review 2026-11-30 (2026-11-28-29): 50 of my 60 backdrop crops were kept at 0.96 per side; on 10 they went tighter, to about 0.90 per side, taking more off the top (0.06-0.13) and keeping the feet. They added 7 party crops on portrait frames, also trimming the top. They added Upright on 6 backdrop frames that lean under 1.4 degrees and replaced Upright with a -5.7 degree rotation on #108. No rule change from one job."
+   "_note_2026_11_30": "Review 2026-11-30 (2026-11-28-29): 50 of my 60 backdrop crops were kept at 0.96 per side; on 10 they went tighter, to about 0.90 per side, taking more off the top (0.06-0.13) and keeping the feet. They added 7 party crops on portrait frames, also trimming the top. They added Upright on 6 backdrop frames that lean under 1.4 degrees and replaced Upright with a -5.7 degree rotation on #108. No rule change from one job.",
+   "upright_tilt_backdrop": 1.2,
+   "upright_tilt_party": 3.0,
+   "_note_2026_12_12": "Review 2026-12-12 (2026-12-11-12): second job in a row where they added Upright on backdrop frames leaning under 1.4 deg (10 here, tilt 0.5-1.3; removed on one at 1.6). Back-test on 76 backdrop frames: 1.4 deg = 1 wrong-add + 10 missed, 1.2 deg = 3 + 6, keystone predicts nothing. Threshold now 1.2 (build_final reads upright_tilt_*). They zoomed 7 backdrop crops in to about 0.87-0.95 per side (group sittings with a lot of carpet), 2:3 kept; by eye, no rule."
   }
  },
  "alt_look": {
