@@ -7,7 +7,7 @@ Claude culls a Lightroom Classic folder to 0 / 1 / 2 stars, then learns from the
 The scale depends on the job. Check with the photographer which one a job uses.
 
 - 2026-10-31 and 2026-12-02 (family events): 2 = select, 1 = maybe, 0 = reject.
-- 2026-11-08-09, 2026-11-14-15, 2026-11-21-22 and 2026-11-22-23 (club nights): 1 = delivered, 2 = a small set sent separately to specific people (picked by who is in it, not by quality), 0 = reject. **For selection, a 2★ counts as a 1★.** Claude writes 1/0 and leaves the 2★ set to the photographer.
+- 2026-11-08-09, 2026-11-14-15, 2026-11-21-22, 2026-11-22-23 and the later club nights: 1 = delivered, 2 = a small set sent separately to specific people (picked by who is in it, not by quality), 0 = reject. **For selection, a 2★ counts as a 1★.** Claude writes 1/0 and leaves the 2★ set to the photographer.
 
 The 2026-10-31 scale in detail:
 
@@ -86,6 +86,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 724 | 184 / 540 (1 = deliver) | 153 1★ + 17 2★ / 554 | 2026-11-30 |
 | 2026-12-02 | 50th birthday dinner (family event) | 618 | 164 / 90 / 364 | 185 / 109 / 324 | 2026-12-03 |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
+| 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -207,4 +208,17 @@ The photographer changed 57 of 475 ratings: 41 promotions and 16 demotions. They
 - **Dropped:** the dim corridor handshake (#128–131), the C singles 3907 and 4046, 4172, 4209 and 4329.
 - **The 2★ set is backdrop portraits this time:** 21 frames, mostly the opening couples and solos (3823–3943) and the man in white with the orange hat (4121–4123). Claude still can't predict it.
 - **Backtest:** `dec_v3.txt` (framing splits, `REP` on #122–127, band #36–39 as `S`) gives 154 selects at **90% / 86%**.
+
+### 2026-12-11-12 review (2026-12-12)
+
+The photographer changed 21 of 259 ratings, but only 8 at the keep level: 5 promotions and 3 demotions. The other 13 moved frames I had kept into the 2★ set. They kept 107 (41%): 93 1★ and 14 2★. Claude's precision was **97%** and it found **92%** of their keeps, the best match so far. The change sheet is `review/changes_a.jpg` in the job folder.
+
+- **The keep rate followed the content again.** 41% is the highest yet, because 162 of the 259 frames were backdrop sittings (they kept about half of those). The framing-split rule from 2026-12-05-06 held: no split set lost or gained a frame.
+- **The 2★ set is one guest, with all their good frames:** at the backdrop (#11, #14, #34), having their face painted (#26–28, #30), with the host (#132–133), walking through the venue (#182) and dancing (#192, #195). It also has one candid frame that Claude rejected (#24). As before, Claude can't predict it.
+- **A run of clearly different poses can keep every frame.** They kept all three of the host's pointing frames (#123–125); `GRP` gave 1. Split visibly different poses into their own sets (`dec_v3.txt`: 123–124 / 125).
+- **Wide dance-floor frames with small, soft faces got nothing** (#145–150; the score picked #147). That is the existing rule; labelling the run `S1` doesn't help here, because #147 clears `S1_PROMOTE`. Across the club nights, 2 of the 3 S1 winners that cleared the bar were kept, so the threshold stays.
+- **A dance run with the host got a second frame** (#158 next to #161).
+- **Two winner swaps for expression:** #6 over #7 (calm hands-in-pockets over a mid-gesture frame), and #34 over #31 inside the 2★ set. The faces scored the same, so neither swap could have been predicted.
+- **The fur-hat split held:** splitting the first booth run (#162–164 / #165–167) because Vision finds no face under the hat gave #164 and #166, and both were kept. The late return to the booth (#247–250, `REP`) stayed at 0.
+- **Backtest:** `dec_v3.txt` gives 102 selects at **97% / 93%**. `resolve_v2.py` is unchanged.
 

@@ -120,6 +120,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-11-28-29 | Club night (outdoor venue, band then headliner DJ) | 170 (153 1★ + 17 2★) | — | 2 (#533 theirs before the edit, #126 theirs after) | 88 (+7 theirs) | edited by Claude 2026-11-30; reviewed 2026-11-30 (catalog, not exported) |
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
+| 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12 |
 
 ## Learnings
 
@@ -320,4 +321,14 @@ They exported all 162 (141 1★ to `Edited`, 21 2★ to `Edited-1`). The review 
 - **Late dim frames lose a little colour.** The fur-hat dancer (#462, #464), #366, #456 and #473 went from Vibrance 29 to 20–24, all lifted ambient frames. Dehaze +35 on #456 and +18 on #473, two hazy late frames (as #292 on 2026-11-28-29). Two jobs now show Dehaze on haze; still a by-eye call.
 - **Crops:** they kept 99 of my 103 exactly. They loosened #51 and #174 to almost full frame and nudged #60 and #251 (with a 0.03° straighten). They added one crop: the close pair #368, 10% off the top and right.
 - **White balance:** only #41 (Tint +5, Temperature as shot). None of my 14 warming flags were acted on, so on Club nights the flags remain low value.
+
+### 2026-12-11-12: Club edit by Claude (2026-12-12)
+
+- **All 107 kept frames** (93 1★ and 14 2★, after the cull review) got the Club preset, with exposure from the skin target. This venue's backdrop flash is bright (skin L* 48–64), so most sittings stay at 0 and three hot frames go to −0.2 (v6 rule: #209, #220, #221). Party frames got +0.2 to +0.76, with Shadows +20 on the dim ones; the face-painting run (#26–30) got +0.5 to +0.73.
+- **Crops: 89 (83%)**, by the README rule on `geometry.py` proposals (`backdrop.txt`: #1–17, #31–34, #36–138, #209–244). That is higher than usual because the job is mostly backdrop sittings. There were no vetoes.
+- **Upright: 23**, 21 of them backdrop.
+- **No alt look.** The face-painting frames (2★) were the candidate, but they are wide environmental shots under the venue's red and blue light, not tight close-ups; a test render of #27 in the Club look held up.
+- **No B&W** (no `bw_candidate`). **No white balance:** #24 (+7), #26 and #28 (+10) and #227 (−9) are flagged.
+- **Applied in about 75 Lightroom calls:** the preset copy from the 2026-11-21-22 donor frame, then 70 per-frame groups. `verify.py` on the readback: 107/107 match `claude_settings.json`.
+- **Apply mistake, fixed:** the first preset copy used a hand-typed target list, which hit 6 rejected frames and missed 7 kept ones. The 6 were restored by copying the same keys from an untouched frame (a dry run confirms they match it), and the 7 were copied. **Always take target ids from `apply_plan.json`, never retype them.**
 
