@@ -46,3 +46,13 @@ After patching, turn the connector off and on in Claude's Extensions settings
    loads both copies.
 3. Run `python3 mcp/patch_lightroom_mcp.py`, then restart the connector and
    Lightroom.
+
+### Writing white balance
+
+Send `WhiteBalance: "Custom"` in the same `set_develop_settings` call as the
+incremental keys, for example
+`{"WhiteBalance": "Custom", "IncrementalTemperature": 8, "IncrementalTint": 0}`.
+On a photo that is still As Shot, a call with only `IncrementalTemperature`
+reports success, but the value often isn't saved. To undo, send
+`WhiteBalance: "As Shot"` with both keys at 0.
+

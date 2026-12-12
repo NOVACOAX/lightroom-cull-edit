@@ -328,7 +328,13 @@ They exported all 162 (141 1★ to `Edited`, 21 2★ to `Edited-1`). The review 
 - **Crops: 89 (83%)**, by the README rule on `geometry.py` proposals (`backdrop.txt`: #1–17, #31–34, #36–138, #209–244). That is higher than usual because the job is mostly backdrop sittings. There were no vetoes.
 - **Upright: 23**, 21 of them backdrop.
 - **No alt look.** The face-painting frames (2★) were the candidate, but they are wide environmental shots under the venue's red and blue light, not tight close-ups; a test render of #27 in the Club look held up.
-- **No B&W** (no `bw_candidate`). **No white balance:** #24 (+7), #26 and #28 (+10) and #227 (−9) are flagged.
+- **No B&W** (no `bw_candidate`).
+- **White balance on 29 frames, added the same day once the connector patch could write it.** Each frame was measured on a small Lightroom render: the median b* of its near-neutral pixels (bright whites and mid greys). I calibrated with a test render: +10 `IncrementalTemperature` moves those neutrals about +5 b*, and −10 `IncrementalTint` moves a* only about −1.7.
+  - **Party frames (24):** all ambient party frames read cool (b* −6 to −13). They were warmed toward b* −4, not fully neutral, so the venue still reads as night: +4 to +14, median +8.
+  - **Backdrop frames:** whites were already neutral to slightly warm (b* 0 to +5). Their high cull-time b* came from the orange banner and red carpet, so they were left alone. Only the three with warm whites were cooled: #98 −16, #231 −14, #237 −7.
+  - **Tint −10** on the four purple-lit frames (mid-grey a* ≥ 3.5): #28, #35, #141, #185.
+  - After the change the party neutrals sit at b* −1 to −6, and before/after sheets (`wb_sheets/`) look cleaner with no overcorrection. `wb_plan.json` holds the values, and `verify.py` now checks `incrementalTemperature` / `incrementalTint` too: 107/107 match.
+  - **A write needs `WhiteBalance: "Custom"` in the same call.** `IncrementalTemperature` alone on an As Shot photo reports success but often doesn't stick (2 of 3 test writes were lost).
 - **Applied in about 75 Lightroom calls:** the preset copy from the 2026-11-21-22 donor frame, then 70 per-frame groups. `verify.py` on the readback: 107/107 match `claude_settings.json`.
 - **Apply mistake, fixed:** the first preset copy used a hand-typed target list, which hit 6 rejected frames and missed 7 kept ones. The 6 were restored by copying the same keys from an untouched frame (a dry run confirms they match it), and the 7 were copied. **Always take target ids from `apply_plan.json`, never retype them.**
 

@@ -171,7 +171,7 @@
    "apply_if_b_mid_above": 20,
    "min": -22,
    "max": 10,
-   "how": "Since 2026-12-12 the connector is patched locally (mcp/patch_lightroom_mcp.py) and set_develop_settings writes IncrementalTemperature / IncrementalTint (-100 to 100) directly; get_photo_metadata reads them back. Absolute Temperature / Tint are saved but do nothing on a JPEG. No donor frames are needed. If a connector update drops the patch, re-run the script.",
+   "how": "Since 2026-12-12 the connector is patched locally (mcp/patch_lightroom_mcp.py) and set_develop_settings writes IncrementalTemperature / IncrementalTint (-100 to 100) directly; get_photo_metadata reads them back. Always send WhiteBalance \"Custom\" in the same call ({\"WhiteBalance\": \"Custom\", \"IncrementalTemperature\": t, \"IncrementalTint\": n}): without it the write reports success but often does not stick. Calibration (2026-12-12, Club look, JPEG): +10 temperature = about +5 b* on neutrals; -10 tint = about -1.7 a*. Club 2026-12-11-12: measured neutrals on a small export (median b* of low-chroma pixels), warmed party frames toward b* -4 (+4 to +14), cooled backdrop frames only when their whites were above b* +5; tint -10 when mid-grey a* >= 3.5. Cull-time b_mid is misleading on the backdrop (orange banner, red carpet). Absolute Temperature / Tint are saved but do nothing on a JPEG. No donor frames are needed. If a connector update drops the patch, re-run the script.",
    "auto_apply": false
   },
   "geometry": {
