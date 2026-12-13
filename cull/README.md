@@ -87,6 +87,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-02 | 50th birthday dinner (family event) | 618 | 164 / 90 / 364 | 185 / 109 / 324 | 2026-12-03 |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
+| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | | |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
