@@ -87,7 +87,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-02 | 50th birthday dinner (family event) | 618 | 164 / 90 / 364 | 185 / 109 / 324 | 2026-12-03 |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
-| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | | |
+| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | 94 1★ + 18 2★ / 350 | 2026-12-14 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -222,4 +222,18 @@ The photographer changed 21 of 259 ratings, but only 8 at the keep level: 5 prom
 - **Two winner swaps for expression:** #6 over #7 (calm hands-in-pockets over a mid-gesture frame), and #34 over #31 inside the 2★ set. The faces scored the same, so neither swap could have been predicted.
 - **The fur-hat split held:** splitting the first booth run (#162–164 / #165–167) because Vision finds no face under the hat gave #164 and #166, and both were kept. The late return to the booth (#247–250, `REP`) stayed at 0.
 - **Backtest:** `dec_v3.txt` gives 102 selects at **97% / 93%**. `resolve_v2.py` is unchanged.
+
+### 2026-12-12-13 review (2026-12-14)
+
+The photographer changed 42 of 462 ratings: 18 promotions and 11 demotions at the keep level, and 13 frames I had kept moved into the 2★ set. They kept 112 (24%): 94 1★ and 18 2★. Claude's precision was **90%** and it found **84%** of their keeps. The change sheets are `review/changes_*.jpg` in the job folder.
+
+- **The end-of-night packed dance was right to split into `S` sets.** They kept 8 frames from the 43 at photos 5641–5683 against Claude's 7: a second frame of the synchronized dance (5651) and the frame over the decks (5657 instead of 5654). So a packed late run that shows a new scene (the whole floor dancing, not the headliner back at the same booth) gets about one frame per moment, not `REP` and not `PEAK`.
+- **Different subjects or poses inside one label are separate sets, again.** The opening couple and then the man alone each got a frame (5173, 5176); the group of five got the posed frame and the jump (5178, 5180); a couple at a table got the seated frame and the hug (5393, 5397). The "opening subject gets 1" rule is about one person reshot while the lights are set, not about different people.
+- **The headliner's own backdrop portraits get 2 per framing:** two tight (5316, 5318) and two medium (5320, 5323). The horizontal pointing frame (5319) was dropped. `GRP` can't give 2 of 3; it stays a hand call.
+- **An obstructed scene still gets its one clean frame.** In the dance behind the phone on a gimbal they kept 5567, and near the late booth they kept 5612 (a guest in front of the booth, not the booth itself). Label such runs `S`, not `REP`; the score picks a neighbouring frame (5568, 5615), so the count is right but the frame usually isn't.
+- **Booth close-ups: one frame per run.** `KEY 198-205` gave 2 (5399, 5403); they kept only 5404, the wider frame over the crowd without the light flaring in.
+- **Winner swaps toward the cleaner, wider frame:** 5279 over 5278 (band), 5347 over 5344, 5404 over 5403, 5532 over 5530 (no face cut at the frame edge in front) and 5657 over 5654.
+- **Dropped:** a dim portrait at the LED arch (5312) and a frame of the same guest with a shoulder in front (5348), the blurred dancers 5561, and the DJ close-up with a guest (5399).
+- **The 2★ set is one guest again,** the one who was given flowers (5222–5251, with the DJ 5327, dancing 5455), plus a few others: another backdrop guest (5227, 5230), the wide-angle selfie (5352), two guests filming the screen (5478, 5480, which Claude rejected) and one seated guest (5510, 5512). Claude can't predict it.
+- **Backtest:** `dec_v3.txt` (pose splits, `S` for the booth close-ups and the obstructed scenes, a second set in the end-of-night dance) gives 110 selects at **86% / 85%**, against 88% / 82% for the resolver on the original labels. The extra picks are right in count but often land on the neighbouring frame. `resolve_v2.py` is unchanged; the other club jobs resolve as before.
 
