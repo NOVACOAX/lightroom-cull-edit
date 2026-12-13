@@ -121,6 +121,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
+| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★) | — | 0 | 77 | edited by Claude 2026-12-14 |
 
 ## Learnings
 
@@ -353,3 +354,24 @@ They haven't exported yet (2 frames in `Edited/`), so the review reads all 107 f
 - **The 2★ personal set got darker shadows:** Shadows −10 to −45 on 5 of the 2★ backdrop portraits (#11, #12, #14, #34, #133). This is a mood choice for that set, not a Club rule.
 - **Exposure:** only 4 small tweaks (+0.2 on #37 and #98, +0.1 on #246, −0.1 on #35). The skin-target exposure holds.
 
+### 2026-12-12-13: Club edit by Claude (2026-12-14)
+
+- **All 112 kept frames** (94 1★ and 18 2★, after the cull review) got the Club preset, with exposure from the skin target. On 45 backdrop frames, 28 stay at 0 and the rest get up to +0.95. On 67 party frames, exposure runs −0.2 to +0.95 (median +0.16). Shadows go to +20 on 19 dim frames. Highlights go to −20 on 9 hot frames and to −35 on one.
+- **Crops: 77 (69%)** by the README rule on the `geometry.py` proposals (`backdrop.txt`: #1–64, #98–117, #119–153). There were no vetoes.
+- **Upright: 11.**
+- **Alt look: one frame (#157)**, a tight selfie close-up.
+- **No B&W** (no `bw_candidate`).
+- **White balance on 19 frames.** This night's party frames read the other way from 2026-12-11-12. Under flash and the venue's warm wood, their near-neutral pixels were warm (b* up to +12), not cool.
+  - `wb_plan.py` proposed −10 tint on 54 frames and almost no temperature. Mid-grey a* was ≥ 3.5 on nearly every frame (pink and purple venue light everywhere), so the tint rule could not tell frames apart, and I did not apply it.
+  - **Temperature instead** (`wb_plan_v2.json`):
+    - 18 frames whose neutrals read above b* +4 were cooled toward b* +2: −4 to −20, median −9. Slightly warm is kept on purpose, so the room still reads as warm.
+    - One cool frame was warmed +5.
+    - No tint on any frame.
+  - The after render puts the highlight neutrals at about b* +1 to +3. The before/after sheet (`wb_sheets/`) shows cleaner whites with the wood still warm.
+- **Applied in about 95 Lightroom calls:**
+  - The preset copy from the 2026-11-21-22 donor frame to 111 frames.
+  - 82 per-frame groups. The 10 multi-frame groups were set once and copied.
+  - The alt frame on its own.
+  - 19 white balance writes.
+- **Check:** `verify.py` on the readback: 112/112 match `claude_settings.json` (tone, crop, Upright, WB). The vignette is on #157 only.
+- **Render size:** an export of all 112 kept frames at 600 px is enough for `neutral.py`. Small renders run in the background and can be paused without harm.
