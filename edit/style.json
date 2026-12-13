@@ -177,7 +177,14 @@
     "_note": "2026-12-11-12: ambient party frames measured on small renders (tools/neutral.py) read b* -6 to -13; warmed toward b* -4 (not fully neutral, keeps the night look): temp = round((-4 - b)/0.5), 0 if < +4, max +14. They kept all 24 (one +2 extra).",
     "target_b": -4,
     "min_apply": 4,
-    "max": 14
+    "max": 14,
+    "cool_if_above": 4,
+    "cool_target_b": 2,
+    "cool_max": -20,
+    "close_area": 0.2,
+    "close_cool_max": -10,
+    "_note_cool": "2026-12-12-13: party neutrals read WARM under flash + wood (b* up to +12). Cooled toward b* +2 (slightly warm on purpose). They kept 13 of 18 exactly (-4 to -17 on wide scenes) and cut the two -20s to -5 on close frames where a person fills >= 0.2 of the frame (5378, 5478): cap those at -10. They left 7 warm frames with mid-grey a* < 3.5 (plain amber light, 5264 5393 5460 5510 5512 5536 5540) uncooled: cool only when a* >= 3.5 too.",
+    "cool_needs_mid_a": 3.5
    },
    "backdrop": {
     "_note": "2026-12-11-12 review: they cooled 38 of 76 flash backdrop frames (median -10, -4 to -19); I had cooled 3. Their amount follows the whole-frame mid-tone b_mid from measure.py (r=-0.61), not the neutral whites (r=-0.49): they judge the frame's overall warmth (orange banner, red carpet). Rule: b_mid > 10 -> temp = max(-20, -(b_mid - 8)). Back-test MAE 3.05 vs 4.55 doing nothing. Whole runs were left alone (#64-127: 5 of 29 touched), so check each sitting by eye.",
@@ -188,7 +195,9 @@
    "tint": {
     "_note": "Tint -10 on purple-lit party frames (mid-grey a* >= 3.5); 4 of 4 kept. -10 tint moves a* only about -1.7.",
     "if_mid_a_at_least": 3.5,
-    "tint": -10
+    "tint": -10,
+    "skip_if_share": 0.6,
+    "_note_skip": "2026-12-12-13: 54 of 67 party frames had mid-grey a* >= 3.5 (pink/purple light everywhere), so the cue picked nothing; I applied no tint and they added none. Skip tint when more than 60% of party frames qualify."
    },
    "_note_2026_12_12": "Since 2026-12-12 WB is applied, not only flagged: tools/wb_plan.py turns neutral.py measurements (party) and measure.py b_mid (backdrop) into a plan. The old b_mid flag (apply_if_b_mid_below/above) stays for jobs without backdrop.txt."
   },

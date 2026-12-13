@@ -2,9 +2,12 @@
 usage (from edit/): python3 -I tools/wb_plan.py jobs/<job>        reads <job>/wb_before.json (tools/neutral.py on
 small renders of every kept frame), measure.json, photos.json, backdrop.txt; writes <job>/wb_plan.json.
 
-- party (not in backdrop.txt): warm the measured neutrals toward target_b (wb.party), from min_apply up to max
+- party (not in backdrop.txt): warm cool neutrals toward target_b (wb.party), from min_apply up to max; cool warm
+  neutrals (above cool_if_above) toward cool_target_b, at most cool_max, and at most close_cool_max when a person fills
+  >= close_area of the frame (people.jsonl); only frames with mid-grey a* >= cool_needs_mid_a (amber-only light stays)
 - backdrop: cool from the whole-frame mid-tone b_mid (wb.backdrop), because the photographer judges the frame's warmth
-- tint: on purple-lit party frames (mid-grey a* >= if_mid_a_at_least)
+- tint: on purple-lit party frames (mid-grey a* >= if_mid_a_at_least), unless more than skip_if_share of the party
+  frames meet it (the whole venue is pink/purple: the cue no longer picks frames)
 Apply each frame with {"WhiteBalance": "Custom", "IncrementalTemperature": t, "IncrementalTint": n} in ONE call:
 without WhiteBalance Custom the write reports success but often does not stick."""
 import json, os, sys
@@ -21,6 +24,13 @@ for part in open(os.path.join(J, 'backdrop.txt')).read().strip().split(','):
     lo, _, hi = part.partition('-'); backdrop |= set(range(int(lo), int(hi or lo) + 1))
 
 P, B, T = W['party'], W['backdrop'], W['tint']
+people = {}
+if os.path.exists(os.path.join(J, 'people.jsonl')):
+    for line in open(os.path.join(J, 'people.jsonl')):
+        x = json.loads(line); people[x['key']] = max([h['w'] * h['h'] for h in x.get('humans', [])] + [0])
+party = [p for p in photos if p['n'] not in backdrop]
+tint_share = sum(neutral[p['key'][4:8]]['mid_a'] >= T['if_mid_a_at_least'] for p in party) / max(1, len(party))
+use_tint = tint_share <= T.get('skip_if_share', 1)
 plan = {}
 for p in photos:
     k = p['key'][4:8]; v = neutral[k]
@@ -35,10 +45,14 @@ for p in photos:
         t = min(P['max'], max(0, round((P['target_b'] - e) / 0.5)))
         if t < P['min_apply']:
             t = 0
-        if v['mid_a'] >= T['if_mid_a_at_least']:
+        if 'cool_if_above' in P and e > P['cool_if_above'] and v['mid_a'] >= P.get('cool_needs_mid_a', -99):
+            cap = P['close_cool_max'] if people.get(p['key'], 0) >= P['close_area'] else P['cool_max']
+            t = max(cap, -round((e - P['cool_target_b']) / 0.5))
+        if use_tint and v['mid_a'] >= T['if_mid_a_at_least']:
             tint = T['tint']
     if t or tint:
         plan[k] = dict(id=p['id'], n=p['n'], IncrementalTemperature=t, IncrementalTint=tint, neutral_b=round(e, 1),
                        mid_a=v['mid_a'], b_mid=round(orig[p['key']]['b_mid'], 1))
 json.dump(plan, open(os.path.join(J, 'wb_plan.json'), 'w'), indent=1)
-print(len(plan), 'frames with WB of', len(photos))
+print(len(plan), 'frames with WB of', len(photos), '' if use_tint else
+      f'(tint skipped: {tint_share:.0%} of party frames read purple)')

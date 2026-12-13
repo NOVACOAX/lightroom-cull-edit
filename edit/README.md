@@ -121,7 +121,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-02 | 50th birthday dinner (family event, outdoor terrace + indoor lounge) | 185 2★ (183 after review) | 184 (`Edited`) | 1 (#27, theirs) | 108 (117 theirs) | edited by Claude 2026-12-03; reviewed 2026-12-03 (catalog) |
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
-| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★) | — | 0 | 77 | edited by Claude 2026-12-14 |
+| 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
 
 ## Learnings
 
@@ -375,3 +375,28 @@ They haven't exported yet (2 frames in `Edited/`), so the review reads all 107 f
   - 19 white balance writes.
 - **Check:** `verify.py` on the readback: 112/112 match `claude_settings.json` (tone, crop, Upright, WB). The vignette is on #157 only.
 - **Render size:** an export of all 112 kept frames at 600 px is enough for `neutral.py`. Small renders run in the background and can be paused without harm.
+
+### 2026-12-12-13 review (2026-12-14)
+
+Read from the catalog: 45 of 112 frames differ from `claude_settings.json`.
+
+- **Ratings:** they dropped 6 kept frames to 0 after editing: #122, #275, #283, #333, #400 and #427. Those were a solo backdrop portrait, two bottle parade frames, two casual bar frames and one end-of-night dance frame. No frame was added.
+- **Backdrop exposure:** they reset my big lifts on the early sittings to 0: #7 +0.95, #9 +0.52, #16 +0.52, #21 +0.62. Those subjects measure skin L* 36–38, so the skin target pushed hard. They trimmed #12 and #26 to +0.2 and kept the +0.3 lifts.
+  - **No rule change.** A +0.3 backdrop cap was back-tested and is worse on 2026-11-28-29 and 2026-12-05-06, where they kept lifts of +0.4 to +0.95 on the same kind of frame. No measurement separates the two cases.
+- **Party exposure holds:** the median change is +0.00 (mean −0.03), with changes of ±0.1–0.4 in both directions. The two big misses are one close sitting (#271, #273: +0.835 → +0.2 / +0.3).
+- **White balance:**
+  - They kept 13 of my 18 coolings exactly (−4 to −17).
+  - They cut the two −20s to −5 (#181, #271). In both, a person fills ≥ 0.2 of the frame.
+  - They softened #186 (−14 → −9), turned #204 warm (−8 → +5) and cooled #78 further (−4 → −14).
+  - They added −5 on two warm frames (#211, #273). They warmed five end-of-night frames by +3 to +15 (#218, #369, #427, #430, #453), by eye: neighbours that measure the same were left alone.
+  - They added no tint.
+- **Rule changes:** `tools/wb_plan.py` now plans the party cooling I did by hand (`rules_club.wb.party`):
+  - Neutrals above b* +4 are cooled toward b* +2, by at most −20, and by at most −10 when a person fills ≥ 0.2 of the frame.
+  - Cooling applies only when mid-grey a* is ≥ 3.5. They left 7 warm frames with plain amber light uncooled.
+  - Tint is skipped when more than 60% of the party frames read purple (`rules_club.wb.tint.skip_if_share`). Here 81% did.
+  - Back-test MAE (temperature): 2026-12-12-13 0.81, against 0.99 for what I applied and 1.97 for nothing. On 2026-12-11-12 it is 2.21, against 2.91 and 5.07.
+- **Crops and Upright:**
+  - They tightened 5 crops on the 2★ backdrop set (#57, #59, #60, #135) and one party frame (#78).
+  - They added a crop on #211 and reframed #7.
+  - They added Upright on #57 and #85 and removed it from #135 and #227.
+  - These were by eye, so there is no rule change.
