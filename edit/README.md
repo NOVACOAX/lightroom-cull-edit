@@ -122,7 +122,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
-| 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed) |
+| 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
 
 ## Learnings
 
@@ -434,3 +434,25 @@ The photographer's notes on the first pass: exposure wasn't uniform (5710 was da
 - **Saturation, 62 frames.** The royal-blue dress code and balloons pushed the Ceremony base's Vibrance 25 too far. Frames with a mean saturation above 0.5, and the scenes whose median is above 0.5 (the arch portraits, the tables), got Vibrance 16 and Blue saturation −10. Frames at 0.56 or more got Vibrance 10, Saturation −4 and Blue −15. The top tenth went from 0.54 to 0.48, and none are above 0.52 now. **Lesson:** when a dress code is one strong colour, take it down in HSL for that colour rather than in global vibrance.
 - **Kept as theirs:** 5869's crop (re-cropped by hand between the passes), plus the earlier exposures and 5817's tint.
 - **Check:** `verify_catalog.py` shows 272/272 match except 5869's crop, which is theirs.
+
+#### 2026-12-13 review (2026-12-14)
+
+They went over the whole job after my second pass, and changed 233 of 272 frames (903 history steps). They said this wasn't their best shoot or edit, so the lessons go into `style.json` v9 as starting points to confirm on the next Ceremony job, and the bigger habits stay notes. Read from the catalog (read-only SQLite) with `jobs/2026-12-13/review_catalog.py`. Its parser reads top-level keys only, since masks nest the same names, and handles exponents (`7.7e-05`).
+
+- **Exposure:** they changed 148 frames.
+  - On the 31 hall and party frames I lifted in pass 2, they kept a median 78% of the lift: 5710 is +0.96 mine, +0.46 theirs. On the 14 arch portraits they took the lift back (10% kept). The dark mean there is the blue clothes and balloons, not the light. **v9 `set_check`:** lift 0.45 of the gap, at most +0.6, never on backdrop frames.
+  - Other frames moved both ways by about 0.1 (60 up, 48 down).
+- **Green tint:** my a* ≤ −1 threshold matched them exactly. They tinted all 26 frames below it and only a few above, mostly +5 to +10 by eye. They cut my biggest tints (+25 down to about +15). Their median is +10 at a* −3 to −1 and +18.5 below −3. **v9:** about 3.2 tint per a*, capped at 20.
+- **White balance cooling:** they softened my strong coolings on close-people frames (−14 to −5 or 0, −10 to −5), as in the 2026-12-12-13 Club review. **v9:** cap cooling at −5 when people fill the frame.
+- **Saturation:** they kept my cuts on 42 of 62. On the arch portraits they settled on Vibrance 15, Saturation 5 (the base) and Blue −15. **v9:** take the dress-code colour down in HSL rather than pushing Saturation negative. They pushed a few close-ups back up by eye.
+- **Dehaze:** they kept 20 of my 21 and added 5 more.
+- **Upright on arch portraits:** they added it on 22 of 48, mostly the frames leaning 1.5° to 4° (handheld). **v9 `upright_tilt_backdrop` 1.5:** agreement went from 0.54 to 0.75 here, and 2026-12-02 is unchanged at 0.86. This replaces "never on the arch" from the 2026-12-02 review. The rule sits behind `FROM_V9` in this job's `build_final.py`; set it to True in the next job's copy. Away from the arch they removed Upright on 5 frames and added it on 11.
+- **Crops (notes only):** they cropped tighter on 104 frames (median area kept 0.92 down to 0.82) and added crops on 51 frames I left full. They trimmed dead wall, light stands and ceiling around the people. I kept 80 of my 138 unchanged. They said the shooting wasn't their best, so this probably makes up for loose framing rather than showing a new taste. Watch it on the next job.
+- **Also by hand (notes only):**
+  - Highlights −30 to −47 on 35 frames with bright windows or backdrop.
+  - Contrast +5 to +29 on 19 frames.
+  - Shadows +10 to +30 on 14 frames.
+  - Gradients and brushes on 16 hall frames, for ceiling and window exposure.
+  - 5 generative spot removals.
+  - One lens-profile fix.
+- **Ratings:** they dropped 13 selects to 1★ after editing (5712, 5747, 5779, 5997, 6018, 6032, 6083, 6119, 6132, 6143, 6215, 6327, 6436). Edited frames are judged harder than cull thumbnails.

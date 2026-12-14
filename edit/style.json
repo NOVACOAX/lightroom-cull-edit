@@ -1,6 +1,6 @@
 {
  "_note": "Learned style. presets = the photographer's base per client/brand (they pick the preset by event, then edit on top). rules are read by tools/propose.py (learned on the Ceremony preset, 2026-10-31). Update after each review.",
- "version": 8,
+ "version": 9,
  "default_preset": "Ceremony",
  "presets": {
   "Ceremony": {
@@ -129,7 +129,40 @@
    "ev_per_10": 0.15,
    "cap": 1.0,
    "_note": "2026-12-02 review: they lifted night-backdrop and dim-lounge frames well past the skin target (frame mean < 75). Backtest exposure MAE 2026-12-02 0.130 -> 0.106, 2026-10-31 0.129 unchanged."
-  }
+  },
+  "upright_tilt_backdrop": 1.5,
+  "_note_upright_backdrop": "2026-12-13 review: they added Upright on 22 of 48 balloon-arch portraits, mostly the ones leaning 1.5-4 deg (handheld). Rule since v9: on backdrop frames, Upright when |tilt| >= 1.5 deg (agreement 0.54 -> 0.75 here; 2026-12-02 unchanged at 0.86, where only 4 frames leaned that much). Replaces 'never on the arch' from the 2026-12-02 review.",
+  "set_check": {
+   "_note": "Check of the whole set on 600 px renders after applying (added 2026-12-13 on the photographer's notes; their review the same day). One job only, and by their own account not their best shoot or edit: treat the numbers as a starting point and confirm on the next Ceremony job.",
+   "dark_mean_max": 98,
+   "dark_target_mean": 110,
+   "dark_gap_fraction": 0.45,
+   "dark_cap_ev": 0.6,
+   "dark_skip_backdrop": true,
+   "_note_dark": "Pass 2 lifted 45 dark renders by 60% of the gap to mean 110. On hall and party frames they kept a median 78% of my lift (5710: +0.96 mine, +0.46 theirs); on the 14 arch portraits they took it back (10%), because the dark mean there is the blue clothes and balloons, not the light. So 0.45 of the gap, at most +0.6, never on backdrop frames.",
+   "green_a_max": -1.0,
+   "tint_per_a": 3.2,
+   "tint_cap": 20,
+   "tint_mid_a_cap": 12,
+   "_note_green": "Green room (teal ceiling/curtains): they tinted every frame whose highlight neutrals read a* < -1 (26/26) and few above (25 of 230, mostly +5 to +10 by eye). Their amount: median +10 at a* -3..-1, +18.5 below -3, so about 3.2 tint per a* below +1.5, capped at 20 (my +25 were cut to ~+15).",
+   "flat_p02_min": 26,
+   "flat_range_max": 190,
+   "dehaze": [
+    10,
+    15
+   ],
+   "_note_flat": "Dehaze 10 (15 when p02 > 35) on flat frames: they kept 20 of 21 and added 5 more by eye.",
+   "sat_mean_max": 0.5,
+   "sat_fix": {
+    "Vibrance": 15,
+    "Saturation": 5,
+    "SaturationAdjustmentBlue": -15
+   },
+   "_note_sat": "Royal-blue dress code: they kept my cuts on 42 of 62, and on the arch portraits settled on Vibrance 15, Saturation 5 (the base), Blue -15: take the colour down in HSL, don't push global Saturation negative. A few close-ups they pushed back up by eye (Vibrance 31-37).",
+   "wb_cool_cap_people": -5,
+   "_note_wb": "They softened my strong coolings on close-people frames (-14 -> -5 / 0, -10 -> -5), the same as the 2026-12-12-13 Club review: cap cooling at -5 when people fill the frame."
+  },
+  "_note_2026_12_13_review": "Not turned into rules (one weaker shoot): they cropped tighter on 104 frames (median area kept 0.92 -> 0.82) and added crops on 51 frames I left full, trimming dead wall, stands and ceiling; they pulled Highlights to -30..-47 on 35 frames with bright windows or backdrop; they added Contrast +5..+29 on 19 and Shadows +10..+30 on 14; gradients and brushes on 16 hall frames (ceiling and window exposure). Watch these on the next Ceremony job before making them rules."
  },
  "rules_club": {
   "_note": "From 2026-11-08-09 settings only: originals were deleted, so these can't be back-tested against original brightness yet.",
