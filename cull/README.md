@@ -49,7 +49,7 @@ Steps 1–3, 5 and 7 are the original scripts. Run them from a copy in the job f
 1. `analyze.py` decodes the JPEGs and records whole-frame sharpness (Laplacian variance on tiles), exposure and dHash.
 2. `group.py` groups frames into bursts by capture time and dHash.
 3. `sheets.py` builds labelled contact sheets so every frame gets a look.
-4. Claude writes `dec_v2.txt` by hand from the sheets. The kinds are listed in the `resolve_v2.py` docstring: `R`, `C`, `S`, `S1`, `V`, `SPK`, `GRP`, `BIG`, `KEY`, `PEAK`, `REP`.
+4. Claude writes `dec_v2.txt` by hand from the sheets. The kinds are listed in the `resolve_v2.py` docstring: `R`, `C`, `S`, `S1`, `V`, `SPK`, `GRP`, `BIG`, `KEY`, `PEAK`, `REP`, and `SW` for focus-check swaps.
 5. `faces.swift` runs macOS Vision: face boxes, capture quality, eye openness. `facesharp.py` measures sharpness inside each face.
 6. `resolve_v2.py <job>` rates every frame:
    - It scores each frame as face quality + 0.6 × face sharpness − blink penalty.
@@ -57,6 +57,7 @@ Steps 1–3, 5 and 7 are the original scripts. Run them from a copy in the job f
    - `resolve.py` is the v1 version, kept for comparison.
 0. `recover_previews.py <job> <folder_photos.json>`: if the originals were already deleted, rebuild 900 px stand-ins from Lightroom's preview cache (all 718 recovered for 2026-11-08-09). Previews show the photographer's edit and crop, so use them for faces and sharpness, not for tone.
 7. `strips.py` renders face crops for each set so the chosen winners can be checked by eye.
+8. `focuscheck.py <job>` (added 2026-12-14) renders every set that got a select with each frame cropped to its main subject at about 320 px. The select is framed in green and the runner-up in yellow. Look at every sheet before applying ratings. Where the select's subject is soft and a neighbour's is sharp, add `SW a b` to `dec_v2.txt`; where the whole set is soft, add `R n 1`. Then resolve again. The 180 px contact sheets hide focus misses. No sharpness number has caught them (see the 2026-12-13 review), so this check is by eye.
 
 Frames whose original mean luma is under 30 (`DARK_LUM`, flash didn't fire) lose 0.8 in the score, so they never win a set. Added 2026-11-15.
 
@@ -88,7 +89,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | 94 1★ + 18 2★ / 350 | 2026-12-14 |
-| 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | not reviewed yet | |
+| 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | 272 / 189 / 463 | 2026-12-14 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -239,3 +240,21 @@ The photographer changed 42 of 462 ratings: 18 promotions and 11 demotions at th
 - **After the edit, 6 more keeps dropped to 0 (112 → 106):** 5316 (so the headliner's tight framing ends with one frame, not two), two bottle parade frames (5482, 5490), two casual bar frames (5540, 5617) and one end-of-night dance frame (5648). A cull that also gets reviewed after the edit loses about 5% more. There is no rule change, because these are by eye.
 - **Backtest:** `dec_v3.txt` (pose splits, `S` for the booth close-ups and the obstructed scenes, a second set in the end-of-night dance) gives 110 selects at **86% / 85%**, against 88% / 82% for the resolver on the original labels. The extra picks are right in count but often land on the neighbouring frame. `resolve_v2.py` is unchanged; the other club jobs resolve as before.
 
+### 2026-12-13 review (2026-12-14)
+
+The third family event. The photographer changed 134 of 924 ratings: 75 promotions and 59 demotions of my selects (55 to 1, 4 to 0). They kept 272 selects (29%). Claude's precision was **77%** and it found **75%** of their selects: recall was better than the earlier family jobs (69%, 71%), but precision was the lowest of the three. Their complaint was that many selects had a blurred main subject, and that held up.
+
+- **Most demotions are soft subjects.** By eye, the demoted selects 5751, 5805, 5825, 5888, 5892, 5896, 6227, 6230, 6257, 6259, 6321, 6374/6375, 6382 and 6420 have a subject softened by motion (dancing) or a missed focus point. In 24 of the 59 demotions they kept a neighbouring frame of the same set instead, often the one where the subject is sharp: 5803 over 5805, 5893 over 5892. In 29 they left the set with no select at all. The whole job was shot at f/2.8 and 1/250–1/320 s, with flash on 660 frames, so the dancing at the party blurs and the depth of field is thin. The early party candids (#1–330) lost 35% of my selects, against 16–17% for the stage, cake and arch portraits.
+- **No sharpness number separated them**, so the resolver is unchanged.
+  - The median face sharpness (`fs`) of the selects they demoted was 100, against 168 for those they kept. The ranges overlap almost completely.
+  - A floor on the largest face does trade recall for precision, but badly. At `fs` < 60 it drops 43 selects: only 15 of them are ones they demoted, and 28 are ones they kept. Precision gains 3 points (80%) and recall falls 11 (64%).
+  - Other measures did no better. Full-resolution face Laplacian and a contrast-normalised version scored AUC 0.4–0.6 between the selects they kept and the ones they demoted. The Crete no-reference blur metric (`tools/subjectblur.py`) had quartiles of 0.31/0.34/0.38 for the kept selects and 0.33/0.37/0.42 for the demoted ones.
+  - Reweighting the winner score made the backtest worse on every job:
+    - Largest face only, sharpest face, size-weighted faces, or face sharpness at 1.0 instead of 0.6: worse everywhere. For example, the largest face only gives 165/199 here, against 175 for the current score, and 124/157 against 136 on 2026-10-31.
+    - Lowering the minimum face height (to 150 px) or adding a soft-largest-face penalty also lost 1–5 sets per job.
+
+  Focus misses are visible at full size but sit inside the normal range of every number, so the fix is a look: `focuscheck.py` and `SW`.
+- **The printed graduate portrait on the arch banner counts as a face** (5888, 5921, 6356), and so do soft foreground heads cut by the frame edge (5733, 5896, 5952). Both distort the face score. The focus sheets show them; swap or demote by hand.
+- **Some swaps were expression or variety, not blur:** speaker repeats and arch portraits whose faces scored the same (5718, 6523, 6533, 6566, 6581, 6602, 6639, 6659). These can't be predicted, as on earlier jobs.
+- **Minor moments were promoted.** 17 frames I left at a maybe became selects: 16 `S1` winners (5791, 5794, 5835, 5850, 5863, 5867, 5883, 5936, 5944, 5957, 5985, 5988, 6052, 6102, 6124, 6299) and the single 5916, and 22 sets got a second select. Lowering `S1_PROMOTE` from 1.15 to 0.8 gives 286 selects at 74% / 78% here, but costs precision on 2026-10-31 (73% to 70%) and 2026-12-02 (80% to 78%). It stays at 1.15.
+- **Backtest:** the winner score's top frame is one of theirs in 175 of 199 sets (88%). That is the same as 2026-10-31 (87%) and above 2026-12-02 (83%). So the misses are mostly which sets get a select and focus misses inside bursts, not the score's ranking. `resolve_v2.py` gains only the `SW` label; every job resolves as before.

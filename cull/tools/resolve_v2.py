@@ -25,6 +25,8 @@ dec_v2.txt kinds:
   REP a-b      a scene already covered earlier in the night (the headliner back at the same booth,
                the same dance-off again): 0 selects (2026-11-28-29: they kept 2 of my 24 there,
                and 0 of the late packed run)
+  SW a b       swap the ratings of frames a and b after every set is rated: the focus check
+               (tools/focuscheck.py) found the select's subject soft and frame b sharp
 In SPK/GRP/KEY/PEAK the runner-up frames get 1, the rest 0.
 """
 import json, math, os, sys
@@ -110,9 +112,13 @@ def parse_ns(spec):
 
 rating = {}
 set_of = {}  # frame -> the members of its labelled set
+swaps = []   # "SW a b": swap the ratings of frames a and b once every set is rated
 for line in open(J(dec)):
     p = line.split()
     if not p or p[0].startswith('#'):
+        continue
+    if p[0] == 'SW':
+        swaps.append((int(p[1]), int(p[2])))
         continue
     kind, ns = p[0], parse_ns(p[1])
     if kind not in ('R', 'C'):
@@ -157,6 +163,11 @@ if os.path.exists(J('promote.txt')):
         for n in targets:
             if rating[n] == 1 or p[0] == 'PS':
                 rating[n] = 2
+
+# focus-check fixes (tools/focuscheck.py, 2026-12-14): the select's subject is soft and a
+# frame beside it is sharp, so the two trade ratings
+for x, y in swaps:
+    rating[x], rating[y] = rating[y], rating[x]
 
 # anything marked 2 with a blink drops to 1, but never leaves its set without a select:
 # the best blink-free frame of the set takes its place, else the blinking frame stays
