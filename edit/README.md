@@ -122,7 +122,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
-| 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14 |
+| 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed) |
 
 ## Learnings
 
@@ -423,3 +423,14 @@ The second graduation party, and the third family event. The Ceremony preset was
   - 6 white balance writes, then 6 more after the tint test.
   - Parallel calls in one message worked: Lightroom queued them.
 - **Check:** `verify_catalog.py` reads the catalog read-only (SQLite) instead of 272 metadata dumps. 272/272 match `claude_settings.json`, white balance included.
+
+#### Second pass on the photographer's notes (2026-12-14)
+
+The photographer's notes on the first pass: exposure wasn't uniform (5710 was dark), some frames were green from the ceiling, some needed dehaze, and some were too saturated. All 272 were re-rendered at 600 px and measured. 121 frames were changed; the plan is `pass2_plan.json` in the job folder, and `build_final.py` folds it into `claude_settings.json`.
+
+- **Exposure, 58 frames.** The skin-target exposure left the darker hall and corner frames well below the rest: rendered means went down to 63, against a median of 121. Frames with a mean under 98 were lifted by 60% of the gap to a mean of 110, capped at +0.7 EV and at skin L* 57. Frames with skin above L* 58 on a bright render were pulled down 0.1–0.3. The darkest tenth went from a mean of 92 to 105, while the median stayed the same. 5710 went from +0.26 to +0.96 EV. **Lesson:** the skin target alone doesn't even out a set. Check the rendered mean across the job too, because a frame with a small face in a dark green hall reads fine on skin but looks dark in the set.
+- **Green ceiling cast, 26 frames.** The teal ceiling and curtains turn the room's light green (neutral a* down to −8). Any frame whose highlight neutrals read a* ≤ −1 got tint toward a* +1.5: +0.31 a* per tint point, at most +25, plus about 0.4× as much temperature. Where the mid-tones weren't green, only the highlights, it was capped at +12, so green curtains aren't pushed magenta. After the fix, only one frame reads below −1 (5862, at −1.1). **Lesson:** in a green or teal room, check neutral a* on every frame, not only frames with a cast you can see.
+- **Dehaze, 21 frames.** Frames with a lifted black point (2nd percentile above 26) and a flat 5–95% range (below 190) got Dehaze 10, or 15 when the black point was above 35. Bright white-dominated frames were left out (the cake, the place setting).
+- **Saturation, 62 frames.** The royal-blue dress code and balloons pushed the Ceremony base's Vibrance 25 too far. Frames with a mean saturation above 0.5, and the scenes whose median is above 0.5 (the arch portraits, the tables), got Vibrance 16 and Blue saturation −10. Frames at 0.56 or more got Vibrance 10, Saturation −4 and Blue −15. The top tenth went from 0.54 to 0.48, and none are above 0.52 now. **Lesson:** when a dress code is one strong colour, take it down in HSL for that colour rather than in global vibrance.
+- **Kept as theirs:** 5869's crop (re-cropped by hand between the passes), plus the earlier exposures and 5817's tint.
+- **Check:** `verify_catalog.py` shows 272/272 match except 5869's crop, which is theirs.
