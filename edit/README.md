@@ -122,6 +122,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 162 (141 1★ + 21 2★) | 162 (141 `Edited`, 21 `Edited-1`) | 0 | 103 (104 theirs) | edited by Claude 2026-12-06; reviewed 2026-12-06 (catalog) |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
+| 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14 |
 
 ## Learnings
 
@@ -400,3 +401,25 @@ Read from the catalog: 45 of 112 frames differ from `claude_settings.json`.
   - They added a crop on #211 and reframed #7.
   - They added Upright on #57 and #85 and removed it from #135 and #227.
   - These were by eye, so there is no rule change.
+
+### 2026-12-13: Ceremony edit by Claude (2026-12-14)
+
+The second graduation party, and the third family event. The Ceremony preset was used, since the style was learned from the first graduation.
+
+- **All 272 selects (2★, after the cull review)** got the toned-down Ceremony base, with exposure from the skin target and `rules.dark_lift`. The median is +0.1 EV and the range is 0 to +0.5 (−0.33 on two of their own). The hall is daylight plus flash, so most frames need little lift. The 25 dark-lifted frames have Highlights and Whites at 0, and the 6 frames with blown windows have Highlights −10 / Whites −45.
+- **Their own edits were kept:** the photographer had already set exposure on 5847 (+0.33), 6017 (−0.33) and 6403 (−0.33), and tint +25 on 5817, after the cull review. Those values stay; `build_final.py` carries the exposures, and white balance was never copied.
+- **Crops: 138 (51%)**, by the README rule on the `geometry.py` proposals (`backdrop.txt`: #794–924, the arch portraits). There were no vetoes after the crop sheets.
+- **Upright: 120.** Frames at 24 mm or wider, or leaning ≥ 1.4°, get it. The arch portraits never do: balloon backdrop, as in the 2026-12-02 review.
+- **No B&W.** `propose.py` flagged 5 frames (5796, 5835, 5847, 5949, 5969), but they are flagged for dark skin (L* 31–33) in normal light, not for colour that can't be recovered.
+- **White balance on 12 frames**, measured with `neutral.py` on 600 px renders of all 272:
+  - Six frames read warm (neutral b* +4.7 to +13.9): the corridor arrivals 5725, 5727 and 5729, plus 5754, the buffet 5863 and 6124. They were cooled toward b* +2: −5 to −14.
+  - The last three arch portraits (6655, 6657, 6661) had a strong green cast (neutral a* −8 to −11), probably because the flash missed. A test render calibrated the fix: +30 tint moved a* +9 and b* −6. They got tint +28 to +38 and temperature +4 to +8, which brought a* to about 0.
+  - Three hall wides (5773, 5775, 5777) with a mild green cast from the walls and ceiling got tint +8, the graduation's green-wall rule.
+  - Frames that read cool (b* down to −22) were left alone. In those frames, the bright neutrals were white and blue clothing in shade, and the frames looked right by eye.
+  - The before/after sheet is `wb_sheets/` in the job folder.
+- **Applied in about 170 Lightroom calls:**
+  - The base was set on one frame and copied to 271.
+  - 128 group leaders were set (tone, crop and Upright), then 31 copies within the groups.
+  - 6 white balance writes, then 6 more after the tint test.
+  - Parallel calls in one message worked: Lightroom queued them.
+- **Check:** `verify_catalog.py` reads the catalog read-only (SQLite) instead of 272 metadata dumps. 272/272 match `claude_settings.json`, white balance included.
