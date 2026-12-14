@@ -6,7 +6,7 @@ Claude culls a Lightroom Classic folder to 0 / 1 / 2 stars, then learns from the
 
 The scale depends on the job. Check with the photographer which one a job uses.
 
-- 2026-10-31 and 2026-12-02 (family events): 2 = select, 1 = maybe, 0 = reject.
+- 2026-10-31, 2026-12-02 and 2026-12-13 (family events): 2 = select, 1 = maybe, 0 = reject.
 - 2026-11-08-09, 2026-11-14-15, 2026-11-21-22, 2026-11-22-23 and the later club nights: 1 = delivered, 2 = a small set sent separately to specific people (picked by who is in it, not by quality), 0 = reject. **For selection, a 2★ counts as a 1★.** Claude writes 1/0 and leaves the 2★ set to the photographer.
 
 The 2026-10-31 scale in detail:
@@ -88,6 +88,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-05-06 | Club night (indoor venue, backdrop-heavy, band then headliner DJ) | 475 | 152 / 323 (1 = deliver) | 141 1★ + 21 2★ / 313 | 2026-12-06 |
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | 94 1★ + 18 2★ / 350 | 2026-12-14 |
+| 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | not reviewed yet | |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
