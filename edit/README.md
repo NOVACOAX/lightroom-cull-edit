@@ -123,7 +123,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
 | 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
-| 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19 |
+| 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19; reviewed 2026-12-19 (catalog, 30 changed) |
 
 ## Learnings
 
@@ -487,3 +487,20 @@ They went over the whole job after my second pass, and changed 233 of 272 frames
 - **Check:** `verify_catalog.py` reads the catalog read-only: 103/103 frames match `claude_settings.json`, white balance included.
   - It now skips point curves, which are stored as a table.
   - It now knows the default split points (25/50/75). Lightroom leaves those out of the settings text.
+
+### 2026-12-18-19 review (2026-12-19)
+
+Read from the catalog with `jobs/2026-12-18-19/review_catalog.py` (the 2026-12-13 script, with ratings on the club scale): 30 of 103 frames differ. No rule change yet. These are notes, to check on the next club job.
+
+- **Ratings:** they dropped one frame, #3 (an off-centre early backdrop portrait). None were added.
+- **Exposure, 25 frames** (median −0.1):
+  - **Night street sitting (#246, #250):** +0.71 cut to about +0.2. The `dark_add` (+0.5 below an original mean of 60) fired on an outdoor night street, where dark is the look. On the indoor jobs it was kept on 13 of 16. Watch whether `dark_add` should skip outdoor night frames.
+  - **Ambient lifts of +0.24 to +0.37:** they trimmed 5 of 10 by about 0.1. This is the same −0.1 trend as the 2026-11-14-15 review, and it is again 50/50, so the target stays.
+  - **`bright_hot_exposure` −0.2:** they kept it on 3 of 6 (skin 11 or more L* over target) and took it back to 0 or −0.1 on 3 (skin 8.2–9.4 over). Raising `bright_hot_over_L` from 8 to about 10 would fit this job. It needs a back-test on 2026-11-22-23, where the rule came from, before it changes.
+  - **Bright flash party frames:** they pulled 4 of 16 with skin ≥ 54 down by 0.2–0.4 (#87, #97, #163, #211). No measurement separates them from the 12 they left.
+  - **Backdrop:** small lifts of +0.1 to +0.3 on 5 of 31, the opposite of 2026-12-12-13.
+  - **Banter frame #95:** +0.95 cut to +0.1, and cropped. Weighed lightly.
+- **White balance:** they kept 21 of my 23. They re-applied the preset on #246, which cleared its −5/−5. They warmed one backdrop frame (+7) and the red-wall bar couple (#124: +6 temperature, +11 tint). The set check's −5/−5 sync on #250 stayed.
+- **Upright:** added on 3 frames (#10, #67, #142) and removed on 1 (#211).
+- **Crops:** 4 changed. On the band frame #23 they took the crop off and added a gradient on the ceiling. They shifted the crop on #101 and #246, and cropped #95.
+- **Set check:** both Dehaze frames and the matte close-up were kept, and none of the dark party frames I left alone were lifted. This supports skipping the Ceremony lift on club nights.
