@@ -90,7 +90,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 259 | 101 / 158 (1 = deliver) | 93 1★ + 14 2★ / 152 | 2026-12-12 |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | 94 1★ + 18 2★ / 350 | 2026-12-14 |
 | 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | 272 / 189 / 463 | 2026-12-14 |
-| 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 313 | 96 / 217 (1 = deliver) | not reviewed yet | |
+| 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 313 | 96 / 217 (1 = deliver) | 103 1★ / 210 | 2026-12-19 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -261,3 +261,15 @@ The third family event. The photographer changed 134 of 924 ratings: 75 promotio
 - **Backtest:** the winner score's top frame is one of theirs in 175 of 199 sets (88%). That is the same as 2026-10-31 (87%) and above 2026-12-02 (83%). So the misses are mostly which sets get a select and focus misses inside bursts, not the score's ranking. `resolve_v2.py` gains only the `SW` label; every job resolves as before.
 
 After the edit (2026-12-14), they dropped 13 more of the 272 selects to 1★: 5712, 5747, 5779, 5997, 6018, 6032, 6083, 6119, 6132, 6143, 6215, 6327, 6436. That leaves 259 delivered. Noted only; at full size, frames get judged harder than on the cull sheets.
+
+### 2026-12-18-19 review (2026-12-19)
+
+The photographer changed 17 of 313 ratings: 12 promotions and 5 demotions, all on the 1 / 0 scale (no 2★ set this time). They kept 103 (33%). Three of the promotions are banter they kept for fun (photos 6870, 6887, 7088, the man in the blue shirt); the photographer said to leave those out of the review. Without them, Claude's precision was **95%** and it found **91%** of their keeps. The change sheets are `review/changes_*.jpg` in the job folder.
+
+- **Backdrop: a clear pose or framing change gets its own frame, again.** They added the second pose in four sittings: a hand to the sunglasses (6843 next to 6845), the shush gesture (6995 next to 6993), the tighter framing at the end of an 8-frame sitting (7045 next to 7040/7042) and the wide frame of the face painting next to the close one (6817 next to 6822). The headliner's close vertical portraits kept all three frames (6865–6867), as the headliner's backdrop portraits did on 2026-12-12-13. One sitting of near-identical frames also kept two (6781, 6782); that can't be predicted.
+- **Early-party crowd frames with no clear subject got nothing.** They dropped the dim corridor dance of the headliner (6883), the booth crowd with a face pulled at the camera (6914), a dance-floor frame with a soft foreground face (6939) and a booth-side frame (6991). Each was the only pick of its `S` set, so the set went to 0. Label such runs `S1`, not `S`.
+- **The arm-wave burst at the peak got 3 of 9** (7111, 7115, 7116): two near-identical frames of the smiling woman plus the wider one. `KEY` gave 2.
+- **A late repeat of a covered guest got 0.** The purple-shirt man had three sets earlier in the night; his last sitting with a hookah (7130–7133) was dropped. Label a covered guest's late return `REP`.
+- **The focus-check swaps held.** 8 of the 12 `SW` swaps were confirmed (the smiling frame over the one looking down, soft foreground heads, the background couple winning the face score, the wider booth frame). In three more the whole set went to 0, and the near-duplicate swap at the arm-wave was half right (they kept both near-duplicates and the frame I swapped in).
+- **Backtest:** `dec_v3.txt` (pose splits, `S1` for the four crowd sets, `REP` for the late sitting, the headliner close-ups at 3) gives 99 selects at **97% / 96%**, banter excluded. `resolve_v2.py` is unchanged.
+
