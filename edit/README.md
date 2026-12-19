@@ -123,6 +123,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-11-12 | Club night (indoor venue, backdrop-heavy, host at the booth) | 107 (93 1★ + 14 2★) | — | 0 | 89 | edited by Claude 2026-12-12; reviewed 2026-12-12 (catalog, 46 changed) |
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
 | 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
+| 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19 |
 
 ## Learnings
 
@@ -456,3 +457,33 @@ They went over the whole job after my second pass, and changed 233 of 272 frames
   - 5 generative spot removals.
   - One lens-profile fix.
 - **Ratings:** they dropped 13 selects to 1★ after editing (5712, 5747, 5779, 5997, 6018, 6032, 6083, 6119, 6132, 6143, 6215, 6327, 6436). Edited frames are judged harder than cull thumbnails.
+
+### 2026-12-18-19: Club edit by Claude (2026-12-19)
+
+- **All 103 kept frames** (all 1★, after the cull review) got the Club preset, with exposure from the skin target.
+  - On 31 backdrop frames, 23 stay at 0 and the rest go up to +0.82. The headliner's close vertical sitting (#78–80) is synced to its median, +0.34, so the three frames read alike.
+  - On 72 party frames, exposure runs −0.2 to +0.95 (median 0).
+  - Shadows go to +20 on 7 dim frames. Highlights go to −20 on 7 hot frames and to −35 on 3.
+- **Crops: 58 (56%)** by the README rule on the `geometry.py` proposals (`backdrop.txt`: #4–21, #30–35, #41–80, #89–90, #126–128, #221–228). There were no vetoes.
+- **Upright: 12.**
+- **Alt look: one frame (#83)**, a wide-angle face close-up.
+- **No B&W.** `propose.py` flagged #95 as a `bw_candidate`, but it has skin in normal light, so it stays colour (B&W only as a rescue).
+- **White balance on 23 frames**, from `wb_plan.py` on 600 px renders of all 103:
+  - Blue screen light and white walls made most of them read cool, so 15 frames were warmed by +4 to +14.
+  - Two frames on the purple-lit floor were cooled by −6 to −10.
+  - The purple-light tint (−10) went on 8 frames. Here it picked frames out: well under the 60% share at which the rule skips.
+  - The night car sitting outside under street lamps (#246, #250) was planned −10/−10 and 0/0. Both got the mean, −5/−5, because they are one scene.
+- **Set check on the renders.** The Ceremony set check from 2026-12-13 flags 25 party frames as dark (mean under 98, the set median is 115) and 39 frames as flat. By eye, neither list holds up on a club night:
+  - The dark frames are flash-lit people against a dark room or night street, at the skin target. They were left alone.
+  - Most of the flat frames are backdrop portraits, where the white banner lifts the black point. They were left alone.
+  - Dehaze went only on the two frames that really are hazy: #308, hookah smoke (15), and #101, washed out by light flare (10).
+  - Three frames read above 0.5 saturation: an orange car, a red-striped wall, and a green dress. They were left at the base.
+  - **Lesson:** keep the mean-lift and flatness checks for Ceremony jobs. On Club jobs, look for smoke or flare haze and for scenes that need syncing.
+- **Applied in about 85 Lightroom calls:**
+  - The base was set on one frame and copied to 101.
+  - 55 group leaders were set, then 12 in-group copies.
+  - The alt frame was set on its own.
+  - 22 white balance writes, then 4 set-check fixes.
+- **Check:** `verify_catalog.py` reads the catalog read-only: 103/103 frames match `claude_settings.json`, white balance included.
+  - It now skips point curves, which are stored as a table.
+  - It now knows the default split points (25/50/75). Lightroom leaves those out of the settings text.
