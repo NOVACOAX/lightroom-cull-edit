@@ -124,7 +124,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
 | 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19; reviewed 2026-12-19 (catalog, 30 changed) |
-| 2026-12-19-20 | Club night (bar with garden; three backdrop sessions, glow-stick parade, headliner at the booth) | 204 (198 1★ + 6 2★) | — | 0 | 119 (+1 theirs) | edited by Claude 2026-12-20 |
+| 2026-12-19-20 | Club night (bar with garden; three backdrop sessions, glow-stick parade, headliner at the booth) | 204 (198 1★ + 6 2★; 198 after the edit) | — | 0 | 119 (+1 theirs) | edited by Claude 2026-12-20; reviewed 2026-12-20 (catalog, 70 changed; style v10 two-way tint) |
 
 ## Learnings
 
@@ -527,4 +527,30 @@ Read from the catalog with `jobs/2026-12-18-19/review_catalog.py` (the 2026-12-1
   - The alt frame was set on its own.
   - 84 white balance writes.
 - **Check:** `verify_catalog.py`: 204/204 match `claude_settings.json`, white balance included.
+
+### 2026-12-19-20 review (2026-12-20)
+
+Read from the catalog with `jobs/2026-12-19-20/review_catalog.py`: 70 of 204 frames differ. The photographer pointed out that I wasn't using tint, which the patched connector can write. That is the main change: **style.json v10 adds two-way tint** to `wb_plan.py`.
+
+- **Tint, 32 frames (−31 to +37).** My planner skipped tint, because 62% of party frames read purple under the old −10 cue. They used it both ways:
+  - **Green → magenta:** +10 to +23 on the late backdrop session (warm light that reads yellow-green), +37 on the face-painting close-up by the hedge (8211), +29 on the throne by the hedge (8250), and +35 on a parade frame. On the late session, they tinted the near-neutral frames too (+4 to +12), so it was a scene call.
+  - **Magenta pulls:** −6 to −31 on the 8020–8031 garden run, the 8069–8097 tables and the orange-lit second backdrop. They left just as many frames reading a* +7 to +9 alone, so only the two strongest frames (a* ≥ 10: 8023, 8028) separate.
+  - **Left alone:** frames where only the mid greys read green (the corridor) and cyan frames (the opening backdrop at b* −16, the street).
+  - **Rule (`rules_club.wb.tint.green` / `.magenta`):** neutral a* is the mean of the whites and the mid greys, read only when a render has 1000 or more bright neutral pixels.
+    - Yellow-green: both readings at a* ≤ −2 and mid b* > 0 → +7 per a*, at most +30.
+    - Strong magenta: a* ≥ 10 → −4 per a* above 7, at most −30.
+    - It runs on backdrop and party frames, and the purple −10 rule still runs underneath (the stronger pull wins).
+  - **Back-test (tint MAE against their final tint):** 2026-12-11-12 0.00, 2026-12-12-13 0.00 and 2026-12-18-19 0.25, all the same as the old rule; this job 2.18 → 1.50; all four 0.90 → 0.63. A looser b* guard (−4) also fired on cyan frames of the older jobs that they left alone.
+- **Temperature, 18 frames.** On the orange-lit second backdrop they cooled further than the b_mid rule: −16 to −24 where I had −8 to −17 (8036, 8039, 8045, 8114), plus −37 on the late frame 8327. The backdrop cap of −20 may be too tight on orange-lit sessions. Watch for it on the next job before widening it. Small party changes went both ways (+4 to +7 on the band and two late frames, −12 to −18 on three).
+- **Exposure, 27 frames:**
+  - **Ambient lifts:** they trimmed 5 of my 23 lifts of +0.5 or more, by 0.1 to 0.4, and raised one (7941). That matches the −0.1 trend of past reviews, and the rest held, so the target stays.
+  - **Backdrop:** small lifts (+0.1 to +0.3) on 13 of 105, mostly the late session after its cooling and tint. Bright backdrop frames (skin L 60 or more) were not pulled down.
+- **Crops:** they loosened 12 of my 80 backdrop crops, usually taking the top trim off so the banner logo stays (8041, 8042, 8058, 8118, 8203). They added crops on 4 party frames I left full and adjusted about 10 others.
+- **Upright:** added on 6 (four party frames, 8193, 8334). None removed.
+- **Other:**
+  - Hue shifts on orange/yellow (−12 to −19) on the two band frames under stage light.
+  - Red hue +6 on 8069.
+  - Calibration red saturation +27 on 8327.
+  - A gradient mask on 7934.
+- **Ratings:** they dropped 7 frames after the edit (7812, 7978, 8069, 8096, 8147, 8178, 8337) and added 8148, which they edited themselves.
 

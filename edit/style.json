@@ -1,6 +1,6 @@
 {
  "_note": "Learned style. presets = the photographer's base per client/brand (they pick the preset by event, then edit on top). rules are read by tools/propose.py (learned on the Ceremony preset, 2026-10-31). Update after each review.",
- "version": 9,
+ "version": 10,
  "default_preset": "Ceremony",
  "presets": {
   "Ceremony": {
@@ -230,7 +230,22 @@
     "if_mid_a_at_least": 3.5,
     "tint": -10,
     "skip_if_share": 0.6,
-    "_note_skip": "2026-12-12-13: 54 of 67 party frames had mid-grey a* >= 3.5 (pink/purple light everywhere), so the cue picked nothing; I applied no tint and they added none. Skip tint when more than 60% of party frames qualify."
+    "_note_skip": "2026-12-12-13: 54 of 67 party frames had mid-grey a* >= 3.5 (pink/purple light everywhere), so the cue picked nothing; I applied no tint and they added none. Skip tint when more than 60% of party frames qualify.",
+    "green": {
+     "if_a_at_most": -2,
+     "needs_mid_b_above": 0,
+     "per_a": 7,
+     "max": 30,
+     "min_hi_n": 1000
+    },
+    "magenta": {
+     "if_a_at_least": 10,
+     "from_a": 7,
+     "per_a": 4,
+     "min": -30,
+     "min_hi_n": 1000
+    },
+    "_note_two_way": "2026-12-19-20 review (the user: 'you don't seem to be adjusting the tint which you can'): they tinted 32 of 204 frames, both ways. Green: +10..+37 on yellow-green frames (late backdrop under warm light, a hedge face-painting close-up, the throne by the hedge) where whites AND mid greys read a* <= -2 and mid b* > 0; cyan frames (opening backdrop b* -16, street) were left. Magenta: -11 and -31 on the two frames whose neutrals read a* >= 10; their other pulls (-6..-28 on a* 5-9) did not separate from frames left alone. Neutral a* = mean of whites and mid greys, only when the render has >= 1000 bright neutral pixels. Applies to backdrop and party frames, and the purple -10 rule still runs underneath (the stronger pull wins). Back-test (tint MAE vs their final tint): 2026-12-11-12 0.00 (= old), 2026-12-12-13 0.00 (= old), 2026-12-18-19 0.25 (= old), 2026-12-19-20 2.18 -> 1.50; all four 0.90 -> 0.63."
    },
    "_note_2026_12_12": "Since 2026-12-12 WB is applied, not only flagged: tools/wb_plan.py turns neutral.py measurements (party) and measure.py b_mid (backdrop) into a plan. The old b_mid flag (apply_if_b_mid_below/above) stays for jobs without backdrop.txt."
   },

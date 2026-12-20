@@ -8,6 +8,10 @@ small renders of every kept frame), measure.json, photos.json, backdrop.txt; wri
 - backdrop: cool from the whole-frame mid-tone b_mid (wb.backdrop), because the photographer judges the frame's warmth
 - tint: on purple-lit party frames (mid-grey a* >= if_mid_a_at_least), unless more than skip_if_share of the party
   frames meet it (the whole venue is pink/purple: the cue no longer picks frames)
+- tint, both ways, on any frame (tint.green / tint.magenta, 2026-12-19-20 review): neutral a* = mean of whites and mid
+  greys (only with >= min_hi_n bright neutral pixels). Yellow-green (both <= if_a_at_most, mid b* above needs_mid_b_above)
+  -> +per_a per a*, up to max; strong magenta (a* >= if_a_at_least) -> -per_a per a* above from_a, down to min.
+  The stronger of this and the purple tint wins.
 Apply each frame with {"WhiteBalance": "Custom", "IncrementalTemperature": t, "IncrementalTint": n} in ONE call:
 without WhiteBalance Custom the write reports success but often does not stick."""
 import json, os, sys
@@ -32,6 +36,21 @@ party = [p for p in photos if p['n'] not in backdrop]
 tint_share = sum(neutral[p['key'][4:8]]['mid_a'] >= T['if_mid_a_at_least'] for p in party) / max(1, len(party))
 use_tint = tint_share <= T.get('skip_if_share', 1)
 plan = {}
+
+
+def two_way_tint(v, tint):
+    """Green casts get magenta, strong magenta casts get pulled; the purple-light tint above stays when stronger."""
+    G, Mg = T.get('green'), T.get('magenta')
+    if not G or v.get('hi_a') is None or v.get('hi_n', 0) < G['min_hi_n']:
+        return tint
+    a = (v['mid_a'] + v['hi_a']) / 2
+    if v['mid_a'] <= G['if_a_at_most'] and v['hi_a'] <= G['if_a_at_most'] and v['mid_b'] > G['needs_mid_b_above']:
+        return min(G['max'], round(-G['per_a'] * a))
+    if Mg and a >= Mg['if_a_at_least']:
+        return min(tint, max(Mg['min'], round(-Mg['per_a'] * (a - Mg['from_a']))))
+    return tint
+
+
 for p in photos:
     k = p['key'][4:8]; v = neutral[k]
     # neutral estimate: mean of whites and mid greys, or the greys alone when a light source skews the whites
@@ -51,9 +70,10 @@ for p in photos:
             t = max(cap, -round((e - P['cool_target_b']) / 0.5))
         if use_tint and v['mid_a'] >= T['if_mid_a_at_least']:
             tint = T['tint']
+    tint = two_way_tint(v, tint)
     if t or tint:
         plan[k] = dict(id=p['id'], n=p['n'], IncrementalTemperature=t, IncrementalTint=tint, neutral_b=round(e, 1),
                        mid_a=v['mid_a'], b_mid=round(orig[p['key']]['b_mid'], 1))
 json.dump(plan, open(os.path.join(J, 'wb_plan.json'), 'w'), indent=1)
 print(len(plan), 'frames with WB of', len(photos), '' if use_tint else
-      f'(tint skipped: {tint_share:.0%} of party frames read purple)')
+      f'(purple tint skipped: {tint_share:.0%} of party frames read purple; green/magenta tint still planned)')
