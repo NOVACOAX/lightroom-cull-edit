@@ -91,6 +91,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ, bottle parades) | 462 | 105 / 357 (1 = deliver) | 94 1★ + 18 2★ / 350 | 2026-12-14 |
 | 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | 272 / 189 / 463 | 2026-12-14 |
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 313 | 96 / 217 (1 = deliver) | 103 1★ / 210 | 2026-12-19 |
+| 2026-12-19-20 | Club night (bar with garden, backdrop, glow-stick parade, headliner at the booth) | 549 | 206 / 343 (1 = deliver) | 198 1★ + 6 2★ / 345 | 2026-12-20 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -272,4 +273,15 @@ The photographer changed 17 of 313 ratings: 12 promotions and 5 demotions, all o
 - **A late repeat of a covered guest got 0.** The purple-shirt man had three sets earlier in the night; his last sitting with a hookah (7130–7133) was dropped. Label a covered guest's late return `REP`.
 - **The focus-check swaps held.** 8 of the 12 `SW` swaps were confirmed (the smiling frame over the one looking down, soft foreground heads, the background couple winning the face score, the wider booth frame). In three more the whole set went to 0, and the near-duplicate swap at the arm-wave was half right (they kept both near-duplicates and the frame I swapped in).
 - **Backtest:** `dec_v3.txt` (pose splits, `S1` for the four crowd sets, `REP` for the late sitting, the headliner close-ups at 3) gives 99 selects at **97% / 96%**, banter excluded. `resolve_v2.py` is unchanged.
+
+### 2026-12-19-20 review (2026-12-20)
+
+The photographer changed 24 of 549 ratings: 9 frames added, 11 dropped and 4 of my keeps moved to a 2★ personal set of 6 (backdrop portraits 7773, 7775, 7776, 7841, 7855 and the booth-side portrait 8168). They kept 204 (37%). Claude's precision was **95%** and it found **96%** of their keeps. The change strips are built from `review.md`.
+
+- **The glow-stick parade outdoors got less than `KEY`.** Of 29 parade frames (7963–7991) they kept 5, all from the first minutes, and dropped my picks in the later stretch (7981, 7987, 7989) and the frame the score liked best in the first burst (7964, in favour of the wider 7968). A parade that loops past the camera is one moment, not several: label its bursts `S`, and `REP` once it comes round again.
+- **The headliner's late booth run was kept after all.** On 2026-11-28-29 they kept nothing of the late packed run, so I labelled this one `S1` / `REP` and demoted two winners. This time they kept 6 of 28 frames (8275, 8277, 8280, 8286, 8289, 8301): new faces at the booth and the gold-painted headliner in frame. Judge a late booth run by whether the crowd at the booth is new, not by the clock.
+- **The face score picks the wrong frame in packed crowd frames.** In the parade and the late booth run, the score's winner (8274, 8292, 8302, 7964) was never their pick; they chose the frame where the headliner or the group reads clearly, not the one with the sharpest single face. `dec_v3.txt` (parade `S` / `REP`, booth run `S`) gets the counts closer but scores **94% / 95%**, no better than v2, because the winners still differ. `resolve_v2.py` is unchanged; pick these by eye in the focus check.
+- **Singles and small sets they dropped:** a backdrop sitting I split into two (7867, 7868), a man posing alone in the garden (8018), a pair at the backdrop late on (8033) and a dark close group selfie (8173). Four more dark parade picks went too, but dark picks are kept on most nights (backtest: 49 of 63 picks under luma 62 kept across the club jobs), so no luma rule.
+- **One focus swap was wrong.** `SW 383 381` moved the pick to 8164 (mouth open mid-shout); they dropped the whole set. The `F` override (7837 over 7835, 8155 over 8157) held, as did 13 of the 15 swaps.
+- **A hand swap:** 7914 (raised glass) over 7912, in a seated table set.
 
