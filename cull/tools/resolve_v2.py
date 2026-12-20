@@ -27,6 +27,8 @@ dec_v2.txt kinds:
                and 0 of the late packed run)
   SW a b       swap the ratings of frames a and b after every set is rated: the focus check
                (tools/focuscheck.py) found the select's subject soft and frame b sharp
+  F n r        final rating, set after the blink pass: for a frame checked by eye whose blink flag
+               is wrong (eyes looking down read as closed; a tiny far face in a crowd)
 In SPK/GRP/KEY/PEAK the runner-up frames get 1, the rest 0.
 """
 import json, math, os, sys
@@ -113,12 +115,16 @@ def parse_ns(spec):
 rating = {}
 set_of = {}  # frame -> the members of its labelled set
 swaps = []   # "SW a b": swap the ratings of frames a and b once every set is rated
+final = {}   # "F n r": by-eye rating that overrides the blink pass
 for line in open(J(dec)):
     p = line.split()
     if not p or p[0].startswith('#'):
         continue
     if p[0] == 'SW':
         swaps.append((int(p[1]), int(p[2])))
+        continue
+    if p[0] == 'F':
+        final[int(p[1])] = int(p[2])
         continue
     kind, ns = p[0], parse_ns(p[1])
     if kind not in ('R', 'C'):
@@ -179,6 +185,7 @@ for n, r in list(rating.items()):
         if ns and not any(rating[m] == 2 for m in ns):
             alt = [m for m in sorted(ns, key=score, reverse=True) if rating[m] < 2 and not face_info(m)[1]]
             rating[alt[0] if alt else n] = 2
+rating.update(final)
 
 print('v2 counts', sorted(Counter(rating.values()).items()))
 out = 'resolved_v2.json' if dec == 'dec_v2.txt' else 'resolved_' + os.path.splitext(dec)[0] + '.json'
