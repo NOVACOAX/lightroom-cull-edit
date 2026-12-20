@@ -35,7 +35,8 @@ plan = {}
 for p in photos:
     k = p['key'][4:8]; v = neutral[k]
     # neutral estimate: mean of whites and mid greys, or the greys alone when a light source skews the whites
-    e = v['mid_b'] if abs(v['hi_b'] - v['mid_b']) > 8 else (v['hi_b'] + v['mid_b']) / 2
+    # (no bright neutrals at all, e.g. a warm late backdrop: the greys alone)
+    e = v['mid_b'] if v['hi_b'] is None or abs(v['hi_b'] - v['mid_b']) > 8 else (v['hi_b'] + v['mid_b']) / 2
     t = tint = 0
     if p['n'] in backdrop:
         b = orig[p['key']]['b_mid']

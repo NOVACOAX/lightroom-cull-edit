@@ -124,6 +124,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-12-13 | Club night (indoor bar, backdrop then headliner DJ) | 112 (94 1★ + 18 2★; 106 after the edit) | — | 0 | 77 | edited by Claude 2026-12-14; reviewed 2026-12-14 (catalog, 45 changed) |
 | 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19; reviewed 2026-12-19 (catalog, 30 changed) |
+| 2026-12-19-20 | Club night (bar with garden; three backdrop sessions, glow-stick parade, headliner at the booth) | 204 (198 1★ + 6 2★) | — | 0 | 119 (+1 theirs) | edited by Claude 2026-12-20 |
 
 ## Learnings
 
@@ -504,3 +505,26 @@ Read from the catalog with `jobs/2026-12-18-19/review_catalog.py` (the 2026-12-1
 - **Upright:** added on 3 frames (#10, #67, #142) and removed on 1 (#211).
 - **Crops:** 4 changed. On the band frame #23 they took the crop off and added a gradient on the ceiling. They shifted the crop on #101 and #246, and cropped #95.
 - **Set check:** both Dehaze frames and the matte close-up were kept, and none of the dark party frames I left alone were lifted. This supports skipping the Ceremony lift on club nights.
+
+### 2026-12-19-20: Club edit by Claude (2026-12-20)
+
+- **All 204 kept frames** (198 1★ + 6 2★, after the cull review) got the Club preset, with exposure from the skin target.
+  - Backdrop: 105 frames in three sessions (opening, an orange-lit one after midnight, and a late one 03:27–04:08; `backdrop.txt`). 56 stay at 0 and the rest go up to +0.51. The headliner's own portraits (7857–7861) already share +0.21.
+  - Party: 99 frames, −0.2 to +0.95 (median +0.21). Shadows go to +20 on 25 dim frames. Highlights go to −35 on one hot frame and −20 on one.
+- **Crops: 119 (58%)** from the `geometry.py` proposals by the README rule, with no vetoes. The photographer had already cropped 8277 tightly before the edit, so `build_final.py` keeps their crop (`HAND_CROP`).
+- **Upright: 47**, almost all backdrop frames leaning 1.5° or more.
+- **Alt look: one frame**, the close face portrait 8168 (one of their 2★).
+- **No B&W.** `bw_candidate` fired on 7932, 8014 and 8080, but all three have skin in normal light, so they stay colour (rescue rule).
+- **White balance on 84 frames** from `wb_plan.py` on 600 px renders:
+  - 47 backdrop frames cooled. The orange-lit session and the late session read b_mid +20 to +34, so many hit the −20 cap. The late session still reads a little warm at −20.
+  - 27 party frames cooled (−4 to −14; −10 where a person fills the frame) and 10 warmed (+4 to +8), mostly booth frames under blue light.
+  - No tint: 62% of party frames read purple, over the 60% skip share.
+  - `wb_plan.py` now falls back to the mid-grey reading when a render has no bright neutrals (three late backdrop frames, 8322, 8327 and 8331). Before, it crashed.
+- **Set check on the renders:** the median mean is 115. The darkest renders (8263 and 8147, mean 63) are flash-lit people against a dark room, so they were left alone, as the 2026-12-18-19 lesson says for club nights. The only "flat" frames are backdrop portraits (8041, 8042, 8337). There is no smoke or flare haze, so no Dehaze.
+- **Applied in about 230 Lightroom calls:**
+  - The base was set on one frame and copied to 202.
+  - 128 group leaders were set, then 18 in-group copies.
+  - The alt frame was set on its own.
+  - 84 white balance writes.
+- **Check:** `verify_catalog.py`: 204/204 match `claude_settings.json`, white balance included.
+
