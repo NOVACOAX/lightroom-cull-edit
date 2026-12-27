@@ -92,6 +92,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-13 | Graduation party (speeches, stage dances, cake, arch portraits) | 924 | 262 / 157 / 505 | 272 / 189 / 463 | 2026-12-14 |
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 313 | 96 / 217 (1 = deliver) | 103 1★ / 210 | 2026-12-19 |
 | 2026-12-19-20 | Club night (bar with garden, backdrop, glow-stick parade, headliner at the booth) | 549 | 206 / 343 (1 = deliver) | 198 1★ + 6 2★ / 345 | 2026-12-20 |
+| 2026-12-26-27 | Club night (lounge with a stage, backdrop, headliner at the booth, stage dances, late dance line) | 326 | 113 / 213 (1 = deliver) | | |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings

@@ -125,6 +125,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-13 | Graduation party (family event: hall, stage dances, cake, arch portraits) | 272 2★ | — | 0 | 138 | edited by Claude 2026-12-14; second pass on their notes (121 changed); reviewed 2026-12-14 (catalog, 233 changed) |
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19; reviewed 2026-12-19 (catalog, 30 changed) |
 | 2026-12-19-20 | Club night (bar with garden; three backdrop sessions, glow-stick parade, headliner at the booth) | 204 (198 1★ + 6 2★; 198 after the edit) | — | 0 | 119 (+1 theirs) | edited by Claude 2026-12-20; reviewed 2026-12-20 (catalog, 70 changed; style v10 two-way tint) |
+| 2026-12-26-27 | Club night (lounge with a covered terrace; backdrop, band, headliner at the booth, stage and floor dances) | 112 1★ | — | 0 | 66 | edited by Claude 2026-12-27; reviewed 2026-12-28 (catalog, 50 changed; style v11 look lists, no rule numbers changed) |
 
 ## Learnings
 
@@ -554,3 +555,31 @@ Read from the catalog with `jobs/2026-12-19-20/review_catalog.py`: 70 of 204 fra
   - A gradient mask on 7934.
 - **Ratings:** they dropped 7 frames after the edit (7812, 7978, 8069, 8096, 8147, 8178, 8337) and added 8148, which they edited themselves.
 
+### 2026-12-26-27: Club edit by Claude (2026-12-27)
+
+- **All 112 kept frames** (all 1★, from the ratings in the catalog: the photographer had dropped two and added one since the cull) got the Club preset. Exposure comes from the skin target, now rounded to 0.05 steps, with anything under 0.1 EV set to 0.
+- **Scenes synced by hand where a threshold split them:** `dark_add` (mean under 60) put one table sitting at +0.71, 0, 0, +0.93 and +0.5. Set to +0.35 to +0.75 by skin. The band and the late backdrop sitting were synced too.
+- **Crops: 66**, two of them by eye (`HAND_CROP`: a person cut off at the edge, a figure cut off at the top). One veto, where the crop cut into an outstretched arm.
+- **Upright: 5.** It was planned on a sixth, a portrait leaning 4° (9007), where Upright Auto left white corners. **Lesson:** after Upright, check the render's corners for pure white.
+- **White balance on 65 frames.** The late-night flash neutrals read cool, so most were warmed (+4 to +14), 11 got tint −10 and one got tint +10.
+  - The per-frame plan jumped by up to 10 points between neighbours, so `wb_sync.py` in the job folder gives each scene one value.
+  - Two cues misled the planner: a clipped lamp reads as neutral white (b* 0) and hides a cool cast, and a lilac shirt reads as purple light.
+  - The backdrop sessions stay uncorrected: the banner reads b* −14, and cool backdrops were left alone on the last job.
+- **Dehaze** on two frames with lamp flare (8854 at 10, 8974 at 12). No B&W and no alt look.
+- **Check:** `verify_catalog.py`: 112/112 match, white balance included, and no rejected frame was edited.
+
+### 2026-12-26-27 review (2026-12-28)
+
+Read from the catalog with `jobs/2026-12-26-27/review_catalog.py`: 50 of 112 frames differ. Ratings were left out of this review at the photographer's request. **style.json v11** adds notes and two look lists in `wb_plan.py`. No automatic number changed, because no candidate rule held up on the older jobs.
+
+- **What worked: setting scenes by eye.** On the 12 frames where I overrode the exposure rule, I was 0.08 EV from their finals and the rule was 0.27. Temperature was 0.71 off with one value per scene, 1.78 with the per-frame plan and 3.96 doing nothing. They started from my values, which flatters mine. Syncing the plan by scene is now a standing step.
+- **White balance, 12 frames** (51 of my 57 party warmings kept):
+  - **Table sitting under amber strip lights (8942–8950):** my +12 cut to +2 on four frames and +7 on one. The flash-lit greys read blue, but warming turns the ceiling and skin orange. Amber share, skin b* and b_mid don't separate these from the frames that kept +11 to +14, so the planner lists strong warmings to check.
+  - **Blue backdrop frames:** they warmed all five with b_mid under −5 (+5 to +10), where I had left them. On older jobs, 24 such frames were left alone, so this is also a list to check, not a rule.
+- **Exposure, 26 frames, all small.**
+  - Late backdrop with dark faces: +0.65 cut to +0.45–0.55 on three of four, with a weak gradient (−0.04 to −0.20 EV) on the banner of all four. 8730 went from +0.40 to +0.12.
+  - Booth frames with the dancers: +0.2 to +0.3 on three of six.
+  - Late table: three frames from the 0.95 cap to 1.05. A higher cap back-tests worse, so it stays.
+- **Upright: added on 14, removed on none.** Thirteen are backdrop portraits, ten of them in a run (8736–8776) with tilts from 0.02° to 1.13°. Later portraits with the same tilt were left. 1.2° is still the best threshold over seven jobs (53 errors on 462 frames).
+- **Crops, 19 frames:** 11 slid at the same size, 10 of them back from the edge they were pinned to. Six were added on frames I left full, one was tightened and one removed. A limit on pinning back-tested worse at every setting: 321 of 324 pinned crops were kept on the six older jobs. Watch it on the next job.
+- **Kept as they were:** all the tints, both Dehaze frames, 9007 without Upright and 8918 without a crop.

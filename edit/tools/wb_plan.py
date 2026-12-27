@@ -12,6 +12,9 @@ small renders of every kept frame), measure.json, photos.json, backdrop.txt; wri
   greys (only with >= min_hi_n bright neutral pixels). Yellow-green (both <= if_a_at_most, mid b* above needs_mid_b_above)
   -> +per_a per a*, up to max; strong magenta (a* >= if_a_at_least) -> -per_a per a* above from_a, down to min.
   The stronger of this and the purple tint wins.
+- it also lists frames to look at, without changing them (2026-12-26-27 review): blue backdrop sittings
+  (b_mid < backdrop.check_warm_below) and strongly warmed party frames (>= party.check_amber_from: amber lamps in the
+  frame turn orange). Then give each scene one white balance by eye before applying.
 Apply each frame with {"WhiteBalance": "Custom", "IncrementalTemperature": t, "IncrementalTint": n} in ONE call:
 without WhiteBalance Custom the write reports success but often does not stick."""
 import json, os, sys
@@ -77,3 +80,9 @@ for p in photos:
 json.dump(plan, open(os.path.join(J, 'wb_plan.json'), 'w'), indent=1)
 print(len(plan), 'frames with WB of', len(photos), '' if use_tint else
       f'(purple tint skipped: {tint_share:.0%} of party frames read purple; green/magenta tint still planned)')
+cool = [p['key'][4:8] for p in photos if p['n'] in backdrop and orig[p['key']]['b_mid'] < B.get('check_warm_below', -999)]
+warm = [k for k, v in plan.items() if v['n'] not in backdrop and v['IncrementalTemperature'] >= P.get('check_amber_from', 999)]
+if cool:
+    print(f"look: {len(cool)} blue backdrop frames, about +{B['check_warm_temp']} if skin and banner read blue:", *cool)
+if warm:
+    print(f'look: {len(warm)} party frames warmed a lot, about +2 instead if amber lamps are in the frame:', *warm)
