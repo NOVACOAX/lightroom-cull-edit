@@ -1,6 +1,6 @@
 {
  "_note": "Learned style. presets = the photographer's base per client/brand (they pick the preset by event, then edit on top). rules are read by tools/propose.py (learned on the Ceremony preset, 2026-10-31). Update after each review.",
- "version": 11,
+ "version": 12,
  "default_preset": "Ceremony",
  "presets": {
   "Ceremony": {
@@ -195,7 +195,8 @@
    "bright_hot_over_L": 8,
    "bright_hot_p98": 246,
    "bright_hot_exposure": -0.2,
-   "_note_2026_12_26_27": "2026-12-26-27 review: exposure kept on 86 of 112. My by-eye scene exposures were closer to their finals than the rule (MAE 0.08 against 0.27 on 12 frames), so check dark sittings by eye when dark_add splits a scene. On a white backdrop with dark faces they went lower still (+0.65 -> +0.45 to +0.55 on 3 of 4, +0.40 -> +0.12) and added a weak gradient (-0.04 to -0.20 EV) on the banner: start those at about +0.5. Three late table frames went from the 0.95 cap to 1.05; raising exp_max back-tested worse on every job with frames at the cap, so it stays."
+   "_note_2026_12_26_27": "2026-12-26-27 review: exposure kept on 86 of 112. My by-eye scene exposures were closer to their finals than the rule (MAE 0.08 against 0.27 on 12 frames), so check dark sittings by eye when dark_add splits a scene. On a white backdrop with dark faces they went lower still (+0.65 -> +0.45 to +0.55 on 3 of 4, +0.40 -> +0.12) and added a weak gradient (-0.04 to -0.20 EV) on the banner: start those at about +0.5. Three late table frames went from the 0.95 cap to 1.05; raising exp_max back-tested worse on every job with frames at the cap, so it stays.",
+   "_note_2026_12_31_01": "2026-12-31-01 review (outdoor party): they changed exposure on 2 of 81. Sandy ground and stone walls count as skin in wide outdoor frames, so skin_L reads too bright. There I set exposure per scene from the brightness inside the face boxes (tools/facelum.py): 0.006 EV from their finals, against 0.095 for the rule. It is a check, not a replacement: as a formula on every frame it back-tests worse (2026-12-19-20: 0.15 against 0.02). Use it when the set is outdoors or skin_L and the face reading disagree by about 10 L* or more. On the two darkest group portraits (mean 56-57, +0.85 EV) they also took Shadows 20 -> 40-42 and Highlights 5 -> -19 / -27; 10 earlier frames lifted 0.9 or more kept Shadows at 0 or 20, so this stays a note."
   },
   "wb": {
    "_note": "Learned 2026-11-16 from 30 frames of 2026-11-14-15 (r=-0.79 with the measured mid-tone b*). IncrementalTemperature ~= -0.5*b_mid + 2: blue-cast frames (b_mid < -3) +3 to +6 (median +5), orange-cast frames (b_mid > 15) -6 to -22 (median -13). Applied to the clearest casts only, about 1 frame in 8. Bright LED stage frames are rescued by hand (darker + much warmer: #698 +26, #702 +13 with -0.7 EV). Auto-applying it back-tested WORSE than doing nothing (MAE 1.5-3.5 vs 1.16): they corrected only about half of the strong casts. So propose.py only flags wb_check with the suggested value (b_mid < -8 or > 20); Claude picks frames scene by scene, by eye.",
@@ -264,7 +265,8 @@
    "upright_tilt_backdrop": 1.2,
    "upright_tilt_party": 3.0,
    "_note_2026_12_12": "Review 2026-12-12 (2026-12-11-12): second job in a row where they added Upright on backdrop frames leaning under 1.4 deg (10 here, tilt 0.5-1.3; removed on one at 1.6). Back-test on 76 backdrop frames: 1.4 deg = 1 wrong-add + 10 missed, 1.2 deg = 3 + 6, keystone predicts nothing. Threshold now 1.2 (build_final reads upright_tilt_*). They zoomed 7 backdrop crops in to about 0.87-0.95 per side (group sittings with a lot of carpet), 2:3 kept; by eye, no rule.",
-   "_note_2026_12_26_27": "2026-12-26-27 review: they added Upright on 14 frames (13 backdrop, tilt 0.02 to 1.13), nearly the whole first sitting, while later portraits with the same tilt stayed as they were. 1.2 degrees is still the best threshold over 7 jobs (53 errors of 462; 1.0 gives 85, 1.5 gives 79). They slid 11 crops at the same size, 10 of them back from the edge they were pinned to. No change: they kept 321 of 324 edge-pinned crops on the six earlier jobs, and every limit on pinning back-tested worse."
+   "_note_2026_12_26_27": "2026-12-26-27 review: they added Upright on 14 frames (13 backdrop, tilt 0.02 to 1.13), nearly the whole first sitting, while later portraits with the same tilt stayed as they were. 1.2 degrees is still the best threshold over 7 jobs (53 errors of 462; 1.0 gives 85, 1.5 gives 79). They slid 11 crops at the same size, 10 of them back from the edge they were pinned to. No change: they kept 321 of 324 edge-pinned crops on the six earlier jobs, and every limit on pinning back-tested worse.",
+   "_note_2026_12_31_01": "2026-12-31-01 review: 78 of 81 crops (or no crop) kept. The 3 changes tightened the late wall group portraits, trimming dark sky, cables and furniture. No Upright was added or removed."
   }
  },
  "alt_look": {
@@ -316,5 +318,35 @@
   "GrayMixerOrange": 16,
   "GrayMixerGreen": -19,
   "GrayMixerRed": 6
+ },
+ "fireworks": {
+  "_note": "Learned 2026-12-31-01 from 4 NEFs and one composite, one job only: a starting point. Not the Club preset. They kept my Highlights and Vibrance and pushed the ends apart: a true black sky and bright bursts.",
+  "raw": {
+   "Exposure2012": 0.4,
+   "Highlights2012": -45,
+   "Shadows2012": 10,
+   "Whites2012": 30,
+   "Blacks2012": -45,
+   "Texture": 5,
+   "Vibrance": 25,
+   "Saturation": 5
+  },
+  "_note_raw": "Theirs: Whites +22 and +40 on two frames (mine -10), Blacks -44 and -72 on two (mine -10 and -15). A burst on an already black sky (9534) was kept at Blacks -10, Whites -10. Dim single burst: exposure +1.1. Long exposure with a blown-out crowd: keep Whites at -35, Blacks -72, and a linear gradient over the ground (exposure -0.23, saturation -54) so the crowd doesn't compete with the sky.",
+  "composite": {
+   "Exposure2012": 0.15,
+   "Contrast2012": -23,
+   "Highlights2012": -44,
+   "Shadows2012": 12,
+   "Whites2012": 82,
+   "Blacks2012": -65,
+   "Texture": 30,
+   "Clarity2012": 10,
+   "Dehaze": 13,
+   "Vibrance": 18,
+   "Saturation": 5,
+   "IncrementalTemperature": 18,
+   "IncrementalTint": 26
+  },
+  "_note_composite": "Warm and magenta, with three linear gradients: saturation -79 on one, exposure -0.19 and -0.24 on the others. Masks are flagged for the photographer. The green, aqua and yellow HSL moves were tuned to that picture by eye."
  }
 }

@@ -93,6 +93,7 @@ Ask the photographer whether to review their changes. With a yes:
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 313 | 96 / 217 (1 = deliver) | 103 1★ / 210 | 2026-12-19 |
 | 2026-12-19-20 | Club night (bar with garden, backdrop, glow-stick parade, headliner at the booth) | 549 | 206 / 343 (1 = deliver) | 198 1★ + 6 2★ / 345 | 2026-12-20 |
 | 2026-12-26-27 | Club night (lounge with a stage, backdrop, headliner at the booth, stage dances, late dance line) | 326 | 113 / 213 (1 = deliver) | | |
+| 2026-12-31-01 | Club night (outdoor New Year's Eve party; stage, MC, headliner, midnight fireworks) | 353 JPEG + 38 NEF | 85 JPEG + 5 fireworks NEF / rest 0 (1 = deliver), plus one fireworks composite | 65 1★ + 16 2★ JPEG, 4 NEF, composite / rest 0 | 2027-01-01 |
 | 2026-11-08-09 | Club night (brand event) | 718 | not culled by Claude | 1★ 218 delivered, 2★ 20 sent separately, 480 rejected | 2026-11-15, learning source |
 
 ## Learnings
@@ -286,3 +287,11 @@ The photographer changed 24 of 549 ratings: 9 frames added, 11 dropped and 4 of 
 - **One focus swap was wrong.** `SW 383 381` moved the pick to 8164 (mouth open mid-shout); they dropped the whole set. The `F` override (7837 over 7835, 8155 over 8157) held, as did 13 of the 15 swaps.
 - **A hand swap:** 7914 (raised glass) over 7912, in a seated table set.
 
+### 2026-12-31-01 review (2027-01-01)
+
+The photographer changed 21 of 353 JPEG ratings: 5 dropped, 1 added (9672), and 15 of my keeps moved to a 2★ set (the portraits by the tent wall, 9347-9394, plus 9630 and 9677). They kept 81 (23%), 4 of the 5 fireworks NEFs (9551 dropped) and the composite. Claude's precision was **94%** and it found **99%** of their keeps, the best recall so far. `resolve_v2.py` is unchanged.
+
+- **The drops are weak extras, not wrong winners.** In none of the sets did they pick another frame instead: the second frame of the 02:15 fireworks (9620, lens flare and backs to the camera; 9619 with the crowd's hands up stayed), a candid single with a person cut off at the edge (9673), a dim headliner-at-the-decks frame (9674), a friends' group where one person has their back to the camera (9695), and 9557 from the midnight crowd.
+- **The one miss, 9672,** is a candid I labelled `C` (maybe): two people laughing together with a braided head in the foreground. Interaction between guests counts for more than a clean foreground.
+- **Habit to keep:** in the last hour, a dim or back-turned set can end at zero. A set does not earn a pick just for existing.
+- **The by-eye pass paid off.** None of the hand swaps was reversed, including the two pinned with `F` after false blink flags.

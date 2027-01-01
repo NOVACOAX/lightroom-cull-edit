@@ -126,6 +126,7 @@ Ask the photographer whether to review their changes. On a yes:
 | 2026-12-18-19 | Club night (sports bar, backdrop then headliner at the booth, packed late dance) | 103 1★ | — | 0 | 58 | edited by Claude 2026-12-19; reviewed 2026-12-19 (catalog, 30 changed) |
 | 2026-12-19-20 | Club night (bar with garden; three backdrop sessions, glow-stick parade, headliner at the booth) | 204 (198 1★ + 6 2★; 198 after the edit) | — | 0 | 119 (+1 theirs) | edited by Claude 2026-12-20; reviewed 2026-12-20 (catalog, 70 changed; style v10 two-way tint) |
 | 2026-12-26-27 | Club night (lounge with a covered terrace; backdrop, band, headliner at the booth, stage and floor dances) | 112 1★ | — | 0 | 66 | edited by Claude 2026-12-27; reviewed 2026-12-28 (catalog, 50 changed; style v11 look lists, no rule numbers changed) |
+| 2026-12-31-01 | Club night (outdoor New Year's Eve party; tent-wall portraits, stage, crowd dances, headliner at the decks, fireworks) | 81 JPEG (65 1★ + 16 2★) + 4 fireworks NEF + 1 composite | — | 0 | 34 | edited by Claude 2027-01-01; reviewed 2027-01-01 (catalog, 4 of 81 JPEGs and 4 of 5 fireworks files changed; style v12 fireworks look) |
 
 ## Learnings
 
@@ -583,3 +584,22 @@ Read from the catalog with `jobs/2026-12-26-27/review_catalog.py`: 50 of 112 fra
 - **Upright: added on 14, removed on none.** Thirteen are backdrop portraits, ten of them in a run (8736–8776) with tilts from 0.02° to 1.13°. Later portraits with the same tilt were left. 1.2° is still the best threshold over seven jobs (53 errors on 462 frames).
 - **Crops, 19 frames:** 11 slid at the same size, 10 of them back from the edge they were pinned to. Six were added on frames I left full, one was tightened and one removed. A limit on pinning back-tested worse at every setting: 321 of 324 pinned crops were kept on the six older jobs. Watch it on the next job.
 - **Kept as they were:** all the tints, both Dehaze frames, 9007 without Upright and 8918 without a crop.
+
+### 2026-12-31-01: Club edit by Claude (2027-01-01)
+
+- **All 81 kept JPEGs** got the Club preset. The 4 fireworks NEFs and the composite got their own light edit instead (Highlights -40 to -70 to hold the lit tents, Vibrance +18 to +25, exposure -0.2 to +0.8).
+- **Exposure from faces, not the skin mask.** Sandy ground and stone walls counted as skin in the wide outdoor frames, so the rule read them as bright enough. I measured brightness inside the face boxes (`facelum.py` in the job folder) and set one exposure per scene by eye: 0 to +0.65, +0.85 on three dark portraits, -0.15 on one bright flash frame. **Lesson:** use face boxes outdoors.
+- **White balance on 34 frames, synced by scene:** the whole tent-wall sitting +6 (a cool tube light), two crowd frames and the 9671-9672 moment +6, arms-up stage scene and two decks frames +4, a blue selfie +8, and the cyan opening stage frame +6 with tint +8.
+- **Crops: 34.** Three by eye, to remove people cut off at the edge (9571, 9648, 9653). Four proposals vetoed: two cut into the MC, one into the headliner, one into the fireworks.
+- **Upright: 1** (9682). Off for the tent-wall portraits, where the converging tent and wall fool the tilt measure.
+- **Dehaze 10** on four frames with lamp flare. No B&W and no alt look.
+- **Check:** `verify_catalog.py`: 81/81 match, white balance included, and the 5 fireworks files match too.
+
+### 2026-12-31-01 review (2027-01-01)
+
+Read from the catalog with `jobs/2026-12-31-01/review_catalog.py`, after the photographer's export: **4 of 81 JPEGs differ**, the fewest so far. All white balance, tint, Dehaze and Upright settings were kept. **style.json v12** adds a `fireworks` look and notes; no automatic number changed.
+
+- **Exposure from face boxes worked outdoors.** They changed 2 of 81 (9681 +0.85 to +1.19, 9692 0 to -0.06). On the 2026-12-31-01 frames with faces I was 0.006 EV from their finals and the rule 0.095. They started from my values, which flatters mine. As a formula on every frame it back-tests worse on 2026-12-19-20 (0.15 against 0.02), the only other job whose originals are still on disk, so `tools/facelum.py` is a check for outdoor sets and not a new rule.
+- **The late wall portraits (9681-9692) hold every change.** The two darkest got Shadows +20 to +40 and Highlights +5 to about -23. Three crops were tightened to trim dark sky, cables and furniture. Ten earlier frames lifted by 0.9 EV or more kept Shadows at 0 or 20, so this is a note.
+- **Fireworks: my edit was too flat.** They pushed the ends apart: Blacks to -44 and -72, Whites to +22 and +40. On the long exposure they added a gradient that darkens and desaturates the crowd. 9534 was kept as it was.
+- **The composite** was taken much further: Whites +82, Blacks -65, Texture +30, Dehaze +13, warm and magenta, and three gradients, one of them nearly removing the colour.
